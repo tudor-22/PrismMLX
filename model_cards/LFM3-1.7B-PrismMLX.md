@@ -18,9 +18,9 @@ tags:
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)"
-            srcset="assets/brand/PrismMLX-wordmark-white-transparent.png">
+            srcset="https://huggingface.co/tudor-iustin22/LFM3-1.7B-PrismMLX/resolve/main/assets/brand/PrismMLX-wordmark-white-transparent.png">
     <img alt="PrismMLX"
-         src="assets/brand/PrismMLX-wordmark-black-transparent.png"
+         src="https://huggingface.co/tudor-iustin22/LFM3-1.7B-PrismMLX/resolve/main/assets/brand/PrismMLX-wordmark-black-transparent.png"
          width="560">
   </picture>
 </p>
