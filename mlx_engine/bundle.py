@@ -12,12 +12,15 @@ def verify(root):
     if (manifest["format"], manifest["version"]) != ("mlx-engine", 1):
         raise ValueError("unsupported format or version")
     files = manifest["files_sha256"]
-    expected = {p.name for p in root.iterdir() if p.name != "manifest.json"}
-    if set(files) != expected:
+    actual = {p.name for p in root.iterdir() if p.is_file()}
+    allowed_metadata = {"manifest.json", "README.md", ".gitattributes"}
+    missing = set(files) - actual
+    unexpected = actual - set(files) - allowed_metadata
+    if missing or unexpected:
         raise ValueError("bundle inventory mismatch")
     for name, checksum in files.items():
         path = root / name
-        if path.is_symlink() or not path.is_file():
+        if not path.is_file():
             raise ValueError(f"invalid bundle member {name}")
         with path.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != checksum:
