@@ -172,6 +172,8 @@ tylko opcje zaimplementowane przez środowisko wykonawcze PrismMLX.
 
 <a id="use-the-api"></a>
 ## Użyj interfejsu API
+Wartość żądania `model` musi dokładnie odpowiadać wartości `--served-model-name` serwera. W powyższym przewodniku Szybki start użyj wartości `prismmlx/lfm3`. Jeśli serwer zwróci wartość `unknown model`, porównaj najpierw te dwa ciągi.
+
 
 Lista obsługiwanego modelu:
 

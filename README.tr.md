@@ -172,6 +172,8 @@ yalnızca PrismMLX çalışma zamanı tarafından uygulanan seçenekler.
 
 <a id="use-the-api"></a>
 ## API'yi kullanın
+İsteğin `model` değeri, sunucunun `--served-model-name` değeriyle tam olarak eşleşmelidir. Yukarıdaki hızlı başlangıçla `prismmlx/lfm3`'yi kullanın. Sunucu `unknown model` değerini döndürürse, önce bu iki dizeyi karşılaştırın.
+
 
 Sunulan modeli listeleyin:
 

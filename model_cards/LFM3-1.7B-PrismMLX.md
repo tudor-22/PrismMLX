@@ -89,6 +89,10 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
 
 Then send a chat request:
 
+The request `model` value must exactly match the server's
+`--served-model-name`. This example uses `prismmlx/lfm3`. If the server returns
+`unknown model`, verify that both strings match.
+
 ```sh
 curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \

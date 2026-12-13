@@ -172,6 +172,8 @@ hanya opsi yang diterapkan oleh runtime PrismMLX.
 
 <a id="use-the-api"></a>
 ## Gunakan APInya
+Nilai permintaan `model` harus sama persis dengan `--served-model-name` server. Dengan mulai cepat di atas, gunakan `model`2. Jika server mengembalikan `unknown model`, bandingkan kedua string ini terlebih dahulu.
+
 
 Daftar model yang disajikan:
 

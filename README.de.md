@@ -172,6 +172,8 @@ Nur Optionen, die von der Laufzeit PrismMLX implementiert werden.
 
 <a id="use-the-api"></a>
 ## Verwenden Sie die API
+Der Anforderungswert `model` muss genau mit dem Wert `--served-model-name` des Servers übereinstimmen. Verwenden Sie für die obige Schnellstartanleitung `prismmlx/lfm3`. Wenn der Server `unknown model` zurückgibt, vergleichen Sie zuerst diese beiden Zeichenfolgen.
+
 
 Listen Sie das bereitgestellte Modell auf:
 

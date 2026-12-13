@@ -172,6 +172,8 @@ INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/
 
 <a id="use-the-api"></a>
 ## استخدم واجهة برمجة التطبيقات
+يجب أن تتطابق قيمة الطلب `model` تمامًا مع `--served-model-name` للخادم. باستخدام البدء السريع أعلاه، استخدم `prismmlx/lfm3`. إذا قام الخادم بإرجاع `unknown model`، قارن هاتين السلسلتين أولاً.
+
 
 قائمة النموذج المقدم:
 

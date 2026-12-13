@@ -173,6 +173,10 @@ only options implemented by the PrismMLX runtime.
 <a id="use-the-api"></a>
 ## Use the API
 
+The request `model` value must exactly match the server's
+`--served-model-name`. With the quickstart above, use `prismmlx/lfm3`. If the
+server returns `unknown model`, compare these two strings first.
+
 List the served model:
 
 ```sh

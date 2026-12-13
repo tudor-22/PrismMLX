@@ -172,6 +172,8 @@ sólo opciones implementadas por el tiempo de ejecución PrismMLX.
 
 <a id="use-the-api"></a>
 ## Utilice la API
+El valor de la solicitud `model` debe coincidir exactamente con el `--served-model-name` del servidor. Con el inicio rápido anterior, use `prismmlx/lfm3`. Si el servidor devuelve `unknown model`, compare estas dos cadenas primero.
+
 
 Enumere el modelo servido:
 

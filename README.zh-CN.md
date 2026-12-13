@@ -172,6 +172,8 @@ INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/
 
 <a id="use-the-api"></a>
 ## 使用API
+请求 `model` 值必须与服务器的 `--served-model-name` 完全匹配。根据上面的快速入门，使用 `prismmlx/lfm3`。如果服务器返回 `unknown model`，请首先比较这两个字符串。
+
 
 列出所服务的模型：
 

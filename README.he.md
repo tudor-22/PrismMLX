@@ -172,6 +172,8 @@ INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/
 
 <a id="use-the-api"></a>
 ## השתמש ב-API
+ערך הבקשה `model` חייב להתאים בדיוק ל-`--served-model-name` של השרת. עם ההתחלה המהירה למעלה, השתמש ב-`prismmlx/lfm3`. אם השרת מחזיר `unknown model`, השווה תחילה את שתי המחרוזות הללו.
+
 
 רשום את הדגם המוגש:
 

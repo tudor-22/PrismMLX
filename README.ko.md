@@ -172,6 +172,8 @@ PrismMLX 런타임에 의해 구현된 옵션만 해당됩니다.
 
 <a id="use-the-api"></a>
 ## API 사용
+요청 `model` 값은 서버의 `--served-model-name`과 정확히 일치해야 합니다. 위의 빠른 시작에서는 `prismmlx/lfm3`를 사용합니다. 서버가 `unknown model`을 반환하는 경우 먼저 이 두 문자열을 비교하세요.
+
 
 제공된 모델을 나열합니다.
 

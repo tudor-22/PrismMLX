@@ -172,6 +172,8 @@ chỉ các tùy chọn được triển khai bởi thời gian chạy PrismMLX.
 
 <a id="use-the-api"></a>
 ## Sử dụng API
+Giá trị `model` của yêu cầu phải khớp chính xác với `--served-model-name` của máy chủ. Với khởi động nhanh ở trên, hãy sử dụng `prismmlx/lfm3`. Nếu máy chủ trả về `unknown model`, trước tiên hãy so sánh hai chuỗi này.
+
 
 Liệt kê mô hình được phục vụ:
 
