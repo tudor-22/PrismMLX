@@ -103,8 +103,8 @@ export PATH
 
 printf '\nPrismMLX installation complete.\n\n'
 printf 'Open a new terminal, then run:\n'
-printf '  prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \\\n'
-printf '    --revision 82d0e45972a9343db2ab5534b257b2d6fb3edd46 \\\n'
+printf '  prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \\\n'
+printf '    --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \\\n'
 printf '    --host 127.0.0.1 --port 8000 \\\n'
-printf '    --served-model-name prism-mlx/lfm3 \\\n'
+printf '    --served-model-name prismmlx/lfm3 \\\n'
 printf '    --compile-conv --optimized-attention --table-rope --upstream-long\n'

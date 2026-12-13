@@ -117,11 +117,11 @@ dizin. Bu örnek, projenin gerçekleştirilmesi sırasında kullanılan yayınla
 kalite değerlendirmesi:
 
 ```sh
-prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
-  --revision 82d0e45972a9343db2ab5534b257b2d6fb3edd46 \
+prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
   --host 127.0.0.1 \
   --port 8000 \
-  --served-model-name prism-mlx/lfm3 \
+  --served-model-name prismmlx/lfm3 \
   --max-model-len 4096 \
   --compile-conv \
   --optimized-attention \
@@ -138,13 +138,13 @@ Başlangıç raporları, her aşama tamamlandığında ilerleme kaydeder:
 ```text
 INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
 INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
-INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
-INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
-INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
-INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
-INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
-INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
-INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "tudor-iustin22/LFM3-1.7B-PrismMLX", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: tudor-iustin22/LFM3-1.7B-PrismMLX@4ac130b...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (13 shards, 928.0 MiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=4096, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
 INFO 12-13 11:51:44 [server.py] Application startup complete
@@ -161,7 +161,7 @@ Hizmet verirken PrismMLX aktif istek durumunu ve ölçülen motoru rapor eder
 Her 10 saniyede bir verim:
 
 ```text
-INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/4096 tokens, Output budget: 128, MLX memory: 0.92 GiB (peak 0.96 GiB)
 ```
 
 Aralığı saniye cinsinden değiştirmek için `PRISMMLX_LOG_INTERVAL`'yı ayarlayın.
@@ -187,7 +187,7 @@ curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "prism-mlx/lfm3",
+    "model": "prismmlx/lfm3",
     "messages": [
       {
         "role": "user",
@@ -208,7 +208,7 @@ curl -N http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "prism-mlx/lfm3",
+    "model": "prismmlx/lfm3",
     "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
@@ -227,7 +227,7 @@ client = OpenAI(
 )
 
 result = client.chat.completions.create(
-    model="prism-mlx/lfm3",
+    model="prismmlx/lfm3",
     messages=[
         {
             "role": "user",
@@ -279,8 +279,8 @@ Geridöngü olmayan bir adrese bağlanırken bir API anahtarı gereklidir.
 CLI ayrıca ham üretimi de ortaya çıkarır:
 
 ```sh
-.venv/bin/prism-mlx generate mlx-community/LFM3-1.7B-OptiQ-4bit \
-  --revision 82d0e45972a9343db2ab5534b257b2d6fb3edd46 \
+.venv/bin/prism-mlx generate tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
   "Explain quicksort." \
   --max-tokens 128 \
   --fuse-ffn \
