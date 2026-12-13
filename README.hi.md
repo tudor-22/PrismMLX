@@ -91,7 +91,7 @@ PrismMLX अनुमान इंजन, Python 3.12 और उसका रन
 निर्भरताएँ:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 इंस्टॉलर `~/.prismmlx` बनाता है, `prism-mlx` को `~/.local/bin` में लिंक करता है, और

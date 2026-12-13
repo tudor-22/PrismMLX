@@ -91,7 +91,7 @@ PrismMLX çıkarım motorunu, Python 3.12'yi ve çalışma zamanını yükleyin
 bağımlılıklar:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 Yükleyici `~/.prismmlx` oluşturur, `prism-mlx`'yi `~/.local/bin`'e bağlar ve

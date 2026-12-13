@@ -91,7 +91,7 @@ Instale el motor de inferencia PrismMLX, Python 3.12 y su tiempo de ejecución
 dependencias:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 El instalador crea `~/.prismmlx`, vincula `prism-mlx` a `~/.local/bin` y

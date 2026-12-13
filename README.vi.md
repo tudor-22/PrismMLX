@@ -91,7 +91,7 @@ Cài đặt công cụ suy luận PrismMLX, Python 3.12 và thời gian chạy c
 phụ thuộc:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 Trình cài đặt tạo `~/.prismmlx`, liên kết `prism-mlx` với `~/.local/bin` và

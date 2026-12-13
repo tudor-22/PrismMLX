@@ -91,7 +91,7 @@ PrismMLX — это механизм вывода MLX для поддержив�
 зависимости:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 Установщик создает `~/.prismmlx`, связывает `prism-mlx` с `~/.local/bin` и

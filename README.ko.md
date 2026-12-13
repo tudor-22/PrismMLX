@@ -91,7 +91,7 @@ PrismMLX 추론 엔진, Python 3.12 및 해당 런타임을 설치합니다.
 종속성:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 설치 프로그램은 `~/.prismmlx`을 생성하고 `prism-mlx`를 `~/.local/bin`에 연결합니다.

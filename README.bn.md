@@ -91,7 +91,7 @@ PrismMLX ইনফারেন্স ইঞ্জিন, Python 3.12 এবং �
 নির্ভরতা:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 ইনস্টলার `~/.prismmlx` তৈরি করে, `prism-mlx` কে `~/.local/bin`-এ লিঙ্ক করে এবং

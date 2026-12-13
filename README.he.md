@@ -91,7 +91,7 @@ PrismMLX הוא MLX מנוע הסקה עבור דגמי טקסט מקומיים 
 תלות:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 המתקין יוצר את `~/.prismmlx`, מקשר `prism-mlx` אל `~/.local/bin` ו

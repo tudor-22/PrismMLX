@@ -91,7 +91,7 @@ Installer le moteur d'inférence PrismMLX, Python 3.12 et son runtime
 dépendances :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 Le programme d'installation crée `~/.prismmlx`, relie `prism-mlx` à `~/.local/bin` et

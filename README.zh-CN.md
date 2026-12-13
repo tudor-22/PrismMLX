@@ -91,7 +91,7 @@ PrismMLX 是支持本地文本模型的 MLX 推理引擎。它结合了
 依赖项：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 安装程序创建 `~/.prismmlx`，将 `prism-mlx` 链接到 `~/.local/bin`，然后

@@ -91,7 +91,7 @@ Instal PrismMLX mesin inferensi, Python 3.12 dan waktu prosesnya
 ketergantungan:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 Pemasang membuat `~/.prismmlx`, menautkan `prism-mlx` ke `~/.local/bin`, dan

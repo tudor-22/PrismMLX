@@ -91,7 +91,7 @@ PrismMLX 推論エンジン、Python 3.12 とそのランタイムをインス�
 依存関係:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 インストーラは `~/.prismmlx` を作成し、`prism-mlx` を `~/.local/bin` にリンクします。

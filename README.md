@@ -91,7 +91,7 @@ Install the PrismMLX inference engine, Python 3.12 and its runtime
 dependencies:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 The installer creates `~/.prismmlx`, links `prism-mlx` into `~/.local/bin`, and

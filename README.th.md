@@ -91,7 +91,7 @@ PrismMLX เป็นเครื่องมืออนุมาน MLX สำ
 การพึ่งพา:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 โปรแกรมติดตั้งจะสร้าง `~/.prismmlx` ลิงก์ `prism-mlx` เข้าสู่ `~/.local/bin` และ

@@ -91,7 +91,7 @@ Zainstaluj silnik wnioskowania PrismMLX, Python 3.12 i jego środowisko wykonawc
 zależności:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 Instalator tworzy `~/.prismmlx`, łączy `prism-mlx` z `~/.local/bin` i

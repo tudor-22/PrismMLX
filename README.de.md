@@ -91,7 +91,7 @@ Installieren Sie die Inferenz-Engine PrismMLX, Python 3.12 und ihre Laufzeit
 Abhängigkeiten:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
+curl -fsSL https://github.com/tudor-22/PrismMLX/raw/refs/heads/main/install.sh | sh
 ```
 
 Das Installationsprogramm erstellt `~/.prismmlx`, verknüpft `prism-mlx` mit `~/.local/bin` und
