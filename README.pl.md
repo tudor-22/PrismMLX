@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <strong>Testowano na MacBook Neo · Apple A18 Pro · 8 GiB zunifikowanej pamięci</strong><br>
+  <strong>Testowane na MacBook Neo · Apple A18 Pro · 8 GiB zunifikowanej pamięci</strong><br>
   Rozwój M5 Ultra już wkrótce.
 </p>
 
@@ -59,15 +59,15 @@
 </p>
 
 PrismMLX to silnik wnioskowania MLX dla obsługiwanych lokalnych modeli tekstowych. To łączy
-zwykłe dekodowanie celu ze spekulacją wyszukiwania uwzględniającego obciążenie, opcjonalnie DFlash
+zwykłe dekodowanie celu ze spekulacjami wyszukiwania uwzględniającymi obciążenie, opcjonalnie DFlash
 spekulacje i dokładna weryfikacja celu. Zapewnia również kompatybilność z OpenAI
-serwer zakończenia za pomocą skupionej komendy `prism-mlx serve`.
+serwer czatu i uzupełniania za pomocą skupionego polecenia `prism-mlx serve`.
 
 ## Najważniejsze informacje
 
 ### Maksymalna zarejestrowana przepustowość dekodowania
 
-| Silnik | Maksymalna zarejestrowana | Przyspieszenie PrismMLX |
+| Silnik | Maksymalna zarejestrowana | PrismMLX przyspieszenie |
 |---|---:|---:|
 | **PrismMLX** | **199,43 tokens/s** | **1,00×** |
 | oMLX | 48,36 tokens/s | 4,12× |
@@ -80,7 +80,7 @@ do 23:42:46 GMT na 8 GiB Apple A18 Pro.
 
 - Dokładna weryfikacja tokena docelowego wszędzie tam, gdzie włączona jest spekulacja.
 - Wersjonowane pakiety modeli MLX z sumami kontrolnymi, układami tensorów i aliasami.
-- Punkty końcowe OpenAI kompatybilne z `/v1/completions` i `/v1/models`.
+- Punkty końcowe czatu, uzupełniania i listy modeli zgodne z OpenAI.
 
 <a id="install"></a>
 ## Zainstaluj
@@ -112,7 +112,7 @@ PrismMLX wymaga obecnie macOS na Apple silicon i Python 3.12.
 <a id="quick-start"></a>
 ## Szybki start
 
-Obsługuj dowolny kompatybilny punkt kontrolny LFM3 MLX z Hugging Face lub lokalnie
+Obsługuj dowolny zgodny punkt kontrolny LFM3 MLX z Hugging Face lub lokalny
 katalog. Ten przykład przypina opublikowany punkt kontrolny używany podczas projektu
 ocena jakości:
 
@@ -136,13 +136,35 @@ Można włączyć kompatybilny kreślarz DFlash
 Uruchamianie raportuje postęp po zakończeniu każdego etapu:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
+
+Ładowanie modelu obejmuje pasek postępu w terminalu:
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+Podczas serwowania PrismMLX zgłasza stan aktywnego żądania i zmierzony silnik
+przepustowość co 10 sekund:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+Ustaw `PRISMMLX_LOG_INTERVAL`, aby zmienić interwał w sekundach.
 
 Bieżący serwer uruchamia jednego procesu roboczego i jedną sekwencję na raz:
 `--max-num-seqs 1`. Interfejs obsługujący jest celowo skupiony i eksponowany
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-Utwórz zachłanne uzupełnienie:
+Utwórz zakończenie czatu zgodnie z instrukcją:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+W przypadku przesyłania strumieniowego ustaw `"stream": true` i wykorzystaj zdarzenia wysyłane przez serwer. The
+strumień kończy się na `data: [DONE]` i zamyka połączenie:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-Ten sam punkt końcowy działa z klientem zgodnym z OpenAI:
+Ten sam punkt końcowy czatu działa z klientem zgodnym z OpenAI:
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` pozostaje dostępny dla kontynuacji tekstu surowego. Użyj
+`/v1/chat/completions` w przypadku pytań i zadań zgodnych z instrukcją.
 
 Kontrole stanu nie wymagają uwierzytelniania:
 
@@ -216,10 +267,10 @@ curl http://127.0.0.1:8000/health
 | `--no-speculation` | Wyłącz wyszukiwanie i spekulacje DFlash |
 | `--prefill-chunk` | Tokeny podpowiedzi przetworzone na porcję wstępnego wypełnienia |
 | `--pipeline` / `--no-pipeline` | Włącz lub wyłącz potokowanie hosta z jednym tokenem |
-| `--compile-conv` | Skompiluj bloki splotu LFM3 |
+| `--compile-conv` | Skompiluj LFM3 bloków splotu |
 | `--optimized-attention` | Bezpiecznik wspierał projekcje krótkiej uwagi |
-| `--upstream-long` | Użyj generacji nadrzędnej dla długich podpowiedzi LFM3 |
-| `--table-rope` / `--no-table-rope` | Wspólna pamięć podręczna LFM3 pozycje obrotowe |
+| `--upstream-long` | Użyj generacji nadrzędnej dla długich monitów LFM3 |
+| `--table-rope` / `--no-table-rope` | Wspólna pamięć podręczna LFM3 pozycji obrotowych |
 | `--wire-weights` / `--no-wire-weights` | Trzymaj ciężary stałe podłączone |
 | `--stream-interval` | Tokeny pogrupowane w każdą przesyłaną strumieniowo porcję |
 
@@ -247,7 +298,7 @@ CLI udostępnia również generowanie surowe:
 | Qwen4 gęsty / tekst MoE | Tak | Nie | Nie | Ogólne dekodowanie celu |
 | Tekst Gemmy4 | Tak | Nie | Nie | Ścieżka generacji upstream |
 
-Obsługa modeli nadal zależy od zainstalowanych adapterów `mlx-vlm` i
+Obsługa modelu nadal zależy od zainstalowanych adapterów `mlx-vlm` i
 układ tensora punktu kontrolnego. PrismMLX sprawdza wcześniej swoje własne pakiety wersjonowane
 ładowanie ich:
 
@@ -266,7 +317,7 @@ rozpoczęło się 12 grudnia 2026 r. o godzinie 23:34:23 GMT i zakończyło o 23
 
 ### Przepustowość dekodowania
 
-| Silnik | Maksymalna zarejestrowana szybkość dekodowania | Przyspieszenie PrismMLX |
+| Silnik | Maksymalna zarejestrowana szybkość dekodowania | PrismMLX przyspieszenie |
 |---|---:|---:|
 | **PrismMLX** | **199,43 tokens/s** | **1,00×** |
 | oMLX | 48,36 tokens/s | 4,12× |
@@ -299,13 +350,13 @@ wyniki pojedynczego strumienia powyżej.
 
 - [Architektura](ARCHITECTURE.md)
 - [Metodologia wydajności](PERFORMANCE.md)
-- [Zestaw testów porównawczych i surowe wyniki] (benchmarks/README.md)
+- [Zestaw testów porównawczych i surowe wyniki](benchmarks/README.md)
 - [Kwantyzacja i weryfikacja pakietu](quantization/README.md)
-- [Wkład] (CONTRIBUTING.md)
+- [Wkład](CONTRIBUTING.md)
 - [Polityka bezpieczeństwa](SECURITY.md)
 - [Licencja Apache-2.0](LICENSE)
 
 ## Zasoby marki
 
-- [Czarny napis] (assets/brand/PrismMLX-wordmark-black-transparent.png)
-- [Biały znak słowny] (assets/brand/PrismMLX-wordmark-white-transparent.png)
+- [Czarny napis](assets/brand/PrismMLX-wordmark-black-transparent.png)
+- [Biały napis] (assets/brand/PrismMLX-wordmark-white-transparent.png)

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>محرك الاستدلال MLX عالي الإنتاجية.</strong><br>
+  <strong>محرك الاستدلال عالي الإنتاجية MLX.</strong><br>
   تم ضبطها بدقة لـ Apple silicon.
 </p>
 
@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <strong>تم الاختبار على MacBook Neo · Apple A18 Pro · ذاكرة موحدة بسعة 8 جيجا بايت</strong><br>
-  سيتم تطوير M5 Ultra قريبًا.
+  <strong>تم الاختبار على MacBook Neo · Apple A18 Pro · ذاكرة موحدة سعة 8 جيجا بايت</strong><br>
+  M5 Ultra التطوير قريبا.
 </p>
 
 <p align="center">
@@ -60,14 +60,14 @@
 
 PrismMLX هو محرك استدلال MLX لنماذج النص المحلية المدعومة. فهو يجمع
 فك تشفير الهدف العادي مع توقع البحث عن عبء العمل، اختياري DFlash
-المضاربة والتحقق الدقيق من الهدف. كما أنه يوفر أيضًا متوافقًا مع OpenAI
-خادم الإكمال باستخدام أمر `prism-mlx serve` المركز.
+المضاربة والتحقق الدقيق من الهدف. كما أنه يوفر متوافق مع OpenAI
+خادم الدردشة والإكمال باستخدام أمر `prism-mlx serve` المركز.
 
 ## أبرز
 
 ### الحد الأقصى لسرعة فك التشفير المسجلة
 
-| المحرك | الحد الأقصى المسجل | تسريع PrismMLX |
+| المحرك | الحد الأقصى المسجل | PrismMLX تسريع |
 |---|---:|---:|
 | **PrismMLX** | **199.43 tokens/s** | **1.00×** |
 | oMLX | 48.36 tokens/s | 4.12× |
@@ -79,22 +79,22 @@ PrismMLX هو محرك استدلال MLX لنماذج النص المحلية �
 ### وقت التشغيل
 
 - التحقق الدقيق من الرمز المميز للهدف حيثما يتم تمكين المضاربة.
-- حزم نماذج MLX ذات الإصدارات مع المجاميع الاختبارية وتخطيطات الموتر والأسماء المستعارة.
-- نقاط النهاية OpenAI المتوافقة مع `/v1/completions` و`/v1/models`.
+- حزم النماذج ذات الإصدار MLX مع المجاميع الاختبارية وتخطيطات الموتر والأسماء المستعارة.
+- OpenAI - نقاط نهاية الدردشة والإكمال وقائمة النماذج المتوافقة.
 
 <a id="install"></a>
 ## التثبيت
 
 ### المثبت على سطر واحد
 
-تثبيت محرك الاستدلال PrismMLX وPython 3.12 ووقت التشغيل الخاص به
+تثبيت محرك الاستدلال PrismMLX وPython 3.12 ووقت تشغيله
 التبعيات:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
 ```
 
-يقوم المثبت بإنشاء `~/.prismmlx`، ويربط `prism-mlx` بـ `~/.local/bin`، و
+يقوم المثبت بإنشاء `~/.prismmlx`، ويربط `prism-mlx` إلى `~/.local/bin`، و
 يضيف هذا الدليل إلى ملف بدء تشغيل Shell الخاص بك. افتح محطة جديدة واستخدم
 الأمر `prism-mlx`.
 
@@ -107,12 +107,12 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-يتطلب PrismMLX حاليًا وجود macOS على Apple silicon وPython 3.12.
+PrismMLX يتطلب حاليًا macOS على Apple silicon وPython 3.12.
 
 <a id="quick-start"></a>
 ## بداية سريعة
 
-خدمة أي نقطة تفتيش LFM3 MLX متوافقة من Hugging Face أو نقطة تفتيش محلية
+خدمة أي نقطة تفتيش متوافقة LFM3 MLX من Hugging Face أو نقطة تفتيش محلية
 الدليل. يقوم هذا المثال بتثبيت نقطة التحقق المنشورة المستخدمة أثناء المشروع
 تقييم الجودة:
 
@@ -136,16 +136,38 @@ prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
 تقدم تقارير بدء التشغيل مع اكتمال كل مرحلة:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
+يتضمن تحميل النموذج شريط تقدم داخل المحطة:
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+أثناء الخدمة، يبلغ PrismMLX عن حالة الطلب النشطة والمحرك المُقاس
+الإنتاجية كل 10 ثانية:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+اضبط `PRISMMLX_LOG_INTERVAL` لتغيير الفاصل الزمني بالثواني.
+
 يقوم الخادم الحالي بتشغيل عامل واحد وتسلسل واحد في كل مرة:
-`--max-num-seqs 1`. واجهة التقديم الخاصة بها مركزة ومكشوفة عن قصد
+`--max-num-seqs 1`. واجهة التقديم الخاصة بها مركزة ومكشوفة عن عمد
 الخيارات التي يتم تنفيذها فقط بواسطة وقت التشغيل PrismMLX.
 
 <a id="use-the-api"></a>
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-إنشاء إكمال الجشع:
+قم بإنشاء إكمال الدردشة بعد التعليمات:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+للبث، قم بتعيين `"stream": true` واستهلك الأحداث المرسلة من الخادم. ال
+ينتهي الدفق بـ `data: [DONE]` ويغلق الاتصال:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-تعمل نفس نقطة النهاية مع عميل متوافق مع OpenAI:
+تعمل نقطة نهاية الدردشة نفسها مع عميل متوافق مع OpenAI:
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+يظل الرقم `/v1/completions` متاحًا لاستمرار النص الأولي. استخدم
+`/v1/chat/completions` للأسئلة ومهام متابعة التعليمات.
 
 لا تتطلب عمليات التحقق من الصحة المصادقة:
 
@@ -201,25 +252,25 @@ curl http://127.0.0.1:8000/health
 <a id="serving-options"></a>
 ## خيارات التقديم
 
-يعرض `prism-mlx serve` الخيارات التالية:
+`prism-mlx serve` يعرض الخيارات التالية:
 
 | علم | الغرض |
 |---|---|
-| `model` | دليل MLX المحلي أو معرف مستودع Hugging Face |
-| `--revision` | فرع Hugging Face أو علامة أو التزام |
-| `--host`، `--port` | ربط العنوان ومنفذ HTTP |
-| `--api-key` | مصادقة الحامل أو `x-api-key` لمسارات `/v1` |
-| `--served-model-name` | معرف النموذج الذي تم إرجاعه بواسطة `/v1/models` |
+| `model` | الدليل المحلي MLX أو معرف المستودع Hugging Face |
+| `--revision` | Hugging Face فرع أو علامة أو التزام |
+| `--host`, `--port` | ربط العنوان ومنفذ HTTP |
+| `--api-key` | مصادقة الحامل أو `x-api-key` لطرق `/v1` |
+| `--served-model-name` | تم إرجاع معرف النموذج بواسطة `/v1/models` |
 | `--max-model-len` | حد السياق، متوج بتكوين نقطة التفتيش |
-| `--max-num-seqs` | طلب التزامن. يقتصر حاليًا على `1` |
-| `--draft-model` | LFM3 دليل الصياغة DFlash |
-| `--no-speculation` | تعطيل البحث وتكهنات DFlash |
+| `--max-num-seqs` | طلب التزامن. يقتصر حاليا على `1` |
+| `--draft-model` | LFM3 DFlash دليل الصياغة |
+| `--no-speculation` | تعطيل البحث والمضاربة DFlash |
 | `--prefill-chunk` | تتم معالجة الرموز المميزة لكل قطعة تعبئة مسبقة |
 | `--pipeline` / `--no-pipeline` | تمكين أو تعطيل توجيه المضيف ذو الرمز المميز الواحد |
-| `--compile-conv` | تجميع الكتل التلافيفية LFM3 |
+| `--compile-conv` | تجميع LFM3 كتل الالتواء |
 | `--optimized-attention` | فيوز مدعم بإسقاطات الانتباه القصيرة |
-| `--upstream-long` | استخدم الجيل الأولي لمطالبات LFM3 الطويلة |
-| `--table-rope` / `--no-table-rope` | مخبأ مشترك LFM3 المواقف الدوارة |
+| `--upstream-long` | استخدم الجيل الأولي للمطالبات الطويلة LFM3 |
+| `--table-rope` / `--no-table-rope` | مخبأ مشترك LFM3 مواقف دوارة |
 | `--wire-weights` / `--no-wire-weights` | احتفظ بالأوزان المقيمة سلكية |
 | `--stream-interval` | الرموز المجمعة في كل قطعة متدفقة |
 
@@ -241,14 +292,14 @@ curl http://127.0.0.1:8000/health
 
 | الأسرة النموذجية | توليد النص | بحث تكهنات | العصبية DFlash | التحقق المتخصص |
 |---|---:|---:|---:|---:|
-| LFM3 MLX نص | نعم | نعم | نعم | LFM3 مسارات الالتواء والدوار |
+| LFM3 MLX نص | نعم | نعم | نعم | LFM3 مسارات الالتواء والدوران |
 | LFM3 أومني | مسار النص | لم يتم قياسها | لا | مكونات النص المندمجة |
 | Qwen3.5 نص كثيف | نعم | غير سلكي | لا | أداة التحقق من الخطة المتوسطة الأجل الدقيقة التكيفية |
 | Qwen4 كثيف / نص MoE | نعم | لا | لا | فك تشفير الهدف العام |
 | نص Gemma4 | نعم | لا | لا | مسار الجيل المنبع |
 
-لا يزال دعم الطراز يعتمد على محولات `mlx-vlm` المثبتة و
-تخطيط موتر نقطة التفتيش. تقوم PrismMLX بالتحقق من صحة الحزم ذات الإصدار الخاص بها من قبل
+لا يزال دعم الطراز يعتمد على المحولات `mlx-vlm` المثبتة و
+تخطيط موتر نقطة التفتيش. PrismMLX يتحقق من صحة الحزم ذات الإصدار الخاص به من قبل
 تحميلهم:
 
 ```sh
@@ -266,14 +317,14 @@ BUNDLE="/path/to/versioned-bundle"
 
 ### فك تشفير الإنتاجية
 
-| المحرك | الحد الأقصى لمعدل فك التشفير المسجل | تسريع PrismMLX |
+| المحرك | الحد الأقصى لمعدل فك التشفير المسجل | PrismMLX تسريع |
 |---|---:|---:|
 | **PrismMLX** | **199.43 tokens/s** | **1.00×** |
 | oMLX | 48.36 tokens/s | 4.12× |
 | Ollama | 26.88 tokens/s | 7.42× |
 
-يقيس المعيار معدل فك التشفير، وليس صحة الإجابة. PrismMLX وoMLX
-استخدم نفس حزمة LFM3 MLX-Q4 بسعة 0.973 جيجابايت. يستخدم Ollama NVFP4 بسعة 1.68 جيجابايت LFM3
+يقيس المعيار معدل فك التشفير، وليس صحة الإجابة. PrismMLX و oMLX
+استخدم نفس الحزمة 0.973 جيجابايت LFM3 MLX-Q4. Ollama يستخدم 1.68 جيجابايت NVFP4 LFM3
 package، بحيث تكون هذه مقارنة بين عائلة النموذج نفسه وليست متطابقة مع البايت
 التكميم. الطلبات والمخرجات الكاملة موجودة
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl).
@@ -281,7 +332,7 @@ package، بحيث تكون هذه مقارنة بين عائلة النموذج
 <a id="design"></a>
 ## التصميم
 
-يقوم PrismMLX بتوجيه كل طلب بدلاً من تطبيق وضع فك تشفير واحد عالميًا:
+PrismMLX يوجه كل طلب بدلاً من تطبيق وضع فك تشفير واحد عالميًا:
 
 1. قم بتحميل حزمة النموذج المحلي والتحقق من صحتها.
 2. قم بتطبيق تصاريح الدمج والتجميع المدعومة.
@@ -297,13 +348,13 @@ package، بحيث تكون هذه مقارنة بين عائلة النموذج
 <a id="documentation"></a>
 ## التوثيق
 
-- [الهندسة المعمارية](ARCHITECTURE.md)
+- [العمارة](ARCHITECTURE.md)
 - [منهجية الأداء](PERFORMANCE.md)
 - [مجموعة المعايير والنتائج الأولية](benchmarks/README.md)
 - [التكميم والتحقق من صحة الحزمة](quantization/README.md)
-- [المساهمة](CONTRIBUTING.md)
-- [سياسة الأمان](SECURITY.md)
-- [ترخيص Apache-2.0](LICENSE)
+- [مساهمة](CONTRIBUTING.md)
+- [السياسة الأمنية](SECURITY.md)
+- [ترخيص أباتشي-2.0](LICENSE)
 
 ## أصول العلامة التجارية
 

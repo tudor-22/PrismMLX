@@ -3,7 +3,9 @@
 from pathlib import Path
 import json
 import re
+import sys
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
@@ -81,14 +83,15 @@ class Protect:
         self.values = []
 
     def add(self, value):
-        token = f"ZQXPRISM{len(self.values):04d}ZQX"
+        token = f"991{len(self.values):09d}"
         self.values.append(value)
         return token
 
     def restore(self, text):
         for index in range(len(self.values) - 1, -1, -1):
             value = self.values[index]
-            text = text.replace(f"ZQXPRISM{index:04d}ZQX", value)
+            exact = f"991{index:09d}"
+            text = text.replace(exact, value)
         return text
 
 
@@ -107,6 +110,12 @@ def translate(text, language):
             with urlopen(url, timeout=60) as response:
                 payload = json.load(response)
             return "".join(part[0] for part in payload[0])
+        except HTTPError as caught:
+            if caught.code == 429:
+                time.sleep(12 * (attempt + 1))
+            else:
+                time.sleep(1.5 * (attempt + 1))
+            error = caught
         except Exception as caught:
             error = caught
             time.sleep(1.5 * (attempt + 1))
@@ -178,6 +187,31 @@ def language_selector(locale):
     return '<p align="center">\n  ' + " ·\n  ".join(items) + "\n</p>"
 
 
+def ensure_section_anchors(markdown):
+    anchors = (
+        "install",
+        "quick-start",
+        "use-the-api",
+        "serving-options",
+        "models",
+        "performance",
+        "design",
+        "documentation",
+    )
+    if all(f'id="{anchor}"' in markdown for anchor in anchors):
+        return markdown.rstrip() + "\n"
+    lines = [
+        line for line in markdown.splitlines()
+        if not re.fullmatch(r'<a id="[^"]+"></a>', line.strip())
+    ]
+    headings = [index for index, line in enumerate(lines) if line.startswith("## ")]
+    if len(headings) < 9:
+        raise RuntimeError("localized README lost section headings")
+    for offset, anchor in reversed(list(enumerate(anchors, start=1))):
+        lines.insert(headings[offset], f'<a id="{anchor}"></a>')
+    return "\n".join(lines) + "\n"
+
+
 def localized_header(locale, language):
     fields = (
         "High-throughput MLX inference engine.",
@@ -241,19 +275,24 @@ def localized_header(locale, language):
 
 
 def main():
+    selected = sys.argv[1:] or list(LOCALES)
+    unknown = set(selected) - set(LOCALES)
+    if unknown:
+        raise SystemExit(f"unknown locales: {', '.join(sorted(unknown))}")
     source = SOURCE.read_text()
     marker = "PrismMLX is an MLX inference engine"
     header, separator, body = source.partition(marker)
     if not separator:
         raise RuntimeError("README body marker not found")
     protected, protect = prepare_markdown(separator + body)
-    for locale, language in LOCALES.items():
+    for locale in selected:
+        language = LOCALES[locale]
         translated = "\n\n".join(
             translate(chunk, language) for chunk in chunks(protected))
         translated = protect.restore(translated)
         output = ROOT / f"README.{locale}.md"
-        output.write_text(
-            localized_header(locale, language) + "\n\n" + translated.rstrip() + "\n")
+        localized = localized_header(locale, language) + "\n\n" + translated.rstrip() + "\n"
+        output.write_text(ensure_section_anchors(localized))
         print(output.name)
 
 

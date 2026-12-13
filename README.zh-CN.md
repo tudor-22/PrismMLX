@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>高通量MLX推理引擎。</strong><br>
-  针对 Apple silicon 进行精确调整。
+  精确调整为 Apple silicon。
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 <p align="center">
   <strong>在 MacBook Neo · Apple A18 Pro · 8 GiB 统一内存上测试</strong><br>
-  M5 Ultra开发即将推出。
+  M5 Ultra开发即将到来。
 </p>
 
 <p align="center">
@@ -58,10 +58,10 @@
   <a href="README.he.md">עברית</a>
 </p>
 
-PrismMLX 是用于受支持的本地文本模型的 MLX 推理引擎。它结合了
+PrismMLX 是支持本地文本模型的 MLX 推理引擎。它结合了
 具有工作负载感知查找推测的普通目标解码，可选 DFlash
 猜测和精确目标验证。它还提供了 OpenAI 兼容
-具有集中 `prism-mlx serve` 命令的完成服务器。
+聊天和完成服务器，带有集中的 `prism-mlx serve` 命令。
 
 ## 亮点
 
@@ -74,13 +74,13 @@ PrismMLX 是用于受支持的本地文本模型的 MLX 推理引擎。它结合
 | Ollama | 26.88 tokens/s | 7.42× |
 
 在 2026 年 12 月 12 日 23:34:23 的实际 10 任务运行期间测量
-到 8 GiB Apple A18 Pro 上的 23:42:46 GMT。
+8 GiB Apple A18 Pro 上的格林威治标准时间 23:42:46。
 
 ### 运行时
 
 - 在任何启用推测的地方进行精确的目标令牌验证。
-- 版本化的 MLX 模型包，带有校验和、张量布局和别名。
-- OpenAI 兼容的 `/v1/completions` 和 `/v1/models` 端点。
+- 版本号为 MLX 的模型包，包含校验和、张量布局和别名。
+- OpenAI 兼容的聊天、完成和模型列表端点。
 
 <a id="install"></a>
 ## 安装
@@ -94,7 +94,7 @@ PrismMLX 是用于受支持的本地文本模型的 MLX 推理引擎。它结合
 curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
 ```
 
-安装程序创建 `~/.prismmlx`，将 `prism-mlx` 链接到 `~/.local/bin`，并且
+安装程序创建 `~/.prismmlx`，将 `prism-mlx` 链接到 `~/.local/bin`，然后
 将该目录添加到您的 shell 启动文件中。打开一个新终端并使用
 `prism-mlx` 命令。
 
@@ -107,7 +107,7 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-PrismMLX 目前在 Apple silicon 和 Python 3.12 上需要 macOS。
+PrismMLX 目前需要 Apple silicon 和 Python 3.12 上的 macOS。
 
 <a id="quick-start"></a>
 ## 快速开始
@@ -130,22 +130,44 @@ prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
   --api-key local
 ```
 
-兼容的 DFlash 绘图仪可以通过以下方式启用
+可以启用兼容的 DFlash 起草器
 `--draft-model /path/to/compatible-drafter`。
 
 Startup 在每个阶段完成时报告进度：
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
+模型加载包括终端内进度条：
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+服务时，PrismMLX 报告活动请求状态和测量的引擎
+每 10 秒的吞吐量：
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+设置 `PRISMMLX_LOG_INTERVAL` 以更改间隔（以秒为单位）。
+
 当前服务器一次运行一个工作进程和一个序列：
-`--max-num-seqs 1`。它的服务接口是有意集中并公开的
+`--max-num-seqs 1`。其服务界面有意集中并公开
 仅由 PrismMLX 运行时实现的选项。
 
 <a id="use-the-api"></a>
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-创建一个贪心完成：
+创建一个遵循指令的聊天完成：
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+对于流式传输，设置 `"stream": true` 并使用服务器发送的事件。的
+流以 `data: [DONE]` 结束并关闭连接：
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-同一端点可与 OpenAI 兼容的客户端配合使用：
+相同的聊天端点可与 OpenAI 兼容的客户端配合使用：
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` 仍可用于原始文本延续。使用
+`/v1/chat/completions` 用于问题和遵循指令的任务。
 
 健康检查不需要身份验证：
 
@@ -201,25 +252,25 @@ curl http://127.0.0.1:8000/health
 <a id="serving-options"></a>
 ## 服务选项
 
-`prism-mlx serve` 公开以下选项：
+`prism-mlx serve` 公开了以下选项：
 
 |旗帜|目的|
 |---|---|
 | `model` |本地 MLX 目录或 Hugging Face 存储库 ID |
 | `--revision` | Hugging Face 分支、标记或提交 |
-| `--host`、`--port` |绑定地址和HTTP端口|
-| `--api-key` | `/v1` 路由的承载或 `x-api-key` 身份验证 |
+| `--host`, `--port` |绑定地址和HTTP端口|
+| `--api-key` | `/v1` 条路由的承载或 `x-api-key` 身份验证 |
 | `--served-model-name` | `/v1/models` 返回的型号标识符 |
 | `--max-model-len` |上下文限制，由检查点配置限制 |
-| `--max-num-seqs` |请求并发；目前仅限`1` |
+| `--max-num-seqs` |请求并发；目前仅限于 `1` |
 | `--draft-model` | LFM3 DFlash 起草者目录 |
 | `--no-speculation` |禁用查找和 DFlash 推测 |
 | `--prefill-chunk` |每个预填充块处理的提示令牌 |
 | `--pipeline` / `--no-pipeline` |启用或禁用单令牌主机流水线 |
-| `--compile-conv` |编译LFM3卷积块|
+| `--compile-conv` |编译LFM3个卷积块|
 | `--optimized-attention` | Fuse 支持短期注意力预测 |
-| `--upstream-long` |使用上行生成进行长 LFM3 提示 |
-| `--table-rope` / `--no-table-rope` |缓存常见LFM3旋转位置|
+| `--upstream-long` |使用上游生成长LFM3提示|
+| `--table-rope` / `--no-table-rope` |缓存常见LFM3个旋转位置|
 | `--wire-weights` / `--no-wire-weights` |保持居民体重有线 |
 | `--stream-interval` |令牌分组到每个流块中 |
 
@@ -239,16 +290,16 @@ CLI 还公开了原始生成：
 <a id="models"></a>
 ## 型号
 
-|模范家庭|文本生成|查找推测|神经 DFlash |专业验证|
+|模范家庭|文本生成|查找推测|神经DFlash |专业验证|
 |---|---:|---:|---:|---:|
 | LFM3 MLX 文字 |是的 |是的 |是的 | LFM3 卷积和旋转路径 |
-| LFM3 全向 |文本路径 |未进行基准测试 |没有 |融合文本组件 |
+| LFM3 全能 |文本路径 |未进行基准测试 |没有 |融合文本组件 |
 | Qwen3.5密文|是的 |不有线|没有 |自适应精确 MTP 验证器 |
 | Qwen4密/萌文|是的 |没有 |没有 |通用目标解码 |
 | Gemma4 文本 |是的 |没有 |没有 |上游发电路径|
 
 型号支持仍然取决于安装的 `mlx-vlm` 适配器和
-检查点的张量布局。 PrismMLX 之前验证其自己的版本化捆绑包
+检查点的张量布局。 PrismMLX 之前验证了自己的版本捆绑包
 加载它们：
 
 ```sh
@@ -285,9 +336,9 @@ PrismMLX 路由每个请求，而不是全局应用一种解码模式：
 
 1. 加载并验证本地模型包。
 2. 应用支持的融合和编译通道。
-3. 预填写提示并选择仅目标、查找或 DFlash 解码。
+3. 预填提示并选择仅目标、查找或 DFlash 解码。
 4. 使用目标模型验证推测令牌。
-5. 通过 OpenAI 兼容接口传输提交的令牌。
+5. 通过 OpenAI 兼容接口传输提交的代币。
 
 当前的运行时故意是单请求：连续批处理，
 未实现多客户端调度和持久前缀缓存重用。
@@ -297,12 +348,12 @@ PrismMLX 路由每个请求，而不是全局应用一种解码模式：
 <a id="documentation"></a>
 ## 文档
 
-- [架构](ARCHITECTURE.md)
-- [性能方法论](PERFORMANCE.md)
+- [建筑](ARCHITECTURE.md)
+- [绩效方法论](PERFORMANCE.md)
 - [基准套件和原始结果](benchmarks/README.md)
 - [量化和捆绑验证](quantization/README.md)
 - [贡献](CONTRIBUTING.md)
-- [安全策略](SECURITY.md)
+- [安全政策](SECURITY.md)
 - [Apache-2.0 许可证](LICENSE)
 
 ## 品牌资产

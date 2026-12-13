@@ -21,7 +21,7 @@
 
 <p align="center">
   <strong>MacBook Neo · Apple A18 Pro · 8 GiB birleşik bellek üzerinde test edilmiştir</strong><br>
-  M5 Ultra geliştirmesi yakında geliyor.
+  M5 Ultra geliştirme yakında geliyor.
 </p>
 
 <p align="center">
@@ -61,7 +61,7 @@
 PrismMLX, desteklenen yerel metin modellerine yönelik bir MLX çıkarım motorudur. Birleştirir
 iş yüküne duyarlı arama spekülasyonuyla sıradan hedef kod çözme, isteğe bağlı DFlash
 spekülasyon ve kesin hedef doğrulama. Ayrıca OpenAI uyumlu bir
-odaklanmış bir `prism-mlx serve` komutuyla tamamlama sunucusu.
+odaklanmış bir `prism-mlx serve` komutuyla sohbet ve tamamlama sunucusu.
 
 ## Öne Çıkanlar
 
@@ -74,27 +74,27 @@ odaklanmış bir `prism-mlx serve` komutuyla tamamlama sunucusu.
 | Ollama | 26.88 tokens/s | 7,42× |
 
 12 Aralık 2026'da 23:34:23'ten itibaren gerçek dünyadaki 10 görevlik çalıştırma sırasında ölçülmüştür.
-8 GiB Apple A18 Pro üzerinde 23:42:46 GMT'ye.
+8 GiB Apple A18 Pro'da 23:42:46 GMT'ye.
 
 ### Çalışma zamanı
 
 - Spekülasyonun etkinleştirildiği her yerde kesin hedef belirteç doğrulaması.
-- Versiyonlandırılmış MLX modeli sağlama toplamları, tensör düzenleri ve takma adlarla birlikte gelir.
-- OpenAI uyumlu `/v1/completions` ve `/v1/models` uç noktaları.
+- Sağlama toplamları, tensör düzenleri ve takma adlar içeren sürüm MLX model paketleri.
+- OpenAI uyumlu sohbet, tamamlama ve model listesi uç noktaları.
 
 <a id="install"></a>
 ## Yükle
 
 ### Tek hatlı yükleyici
 
-PrismMLX çıkarım motorunu, Python 3.12'i ve çalışma zamanını yükleyin
+PrismMLX çıkarım motorunu, Python 3.12'yi ve çalışma zamanını yükleyin
 bağımlılıklar:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
 ```
 
-Yükleyici `~/.prismmlx`'i oluşturur, `prism-mlx`'i `~/.local/bin`'e bağlar ve
+Yükleyici `~/.prismmlx` oluşturur, `prism-mlx`'yi `~/.local/bin`'e bağlar ve
 bu dizini kabuk başlangıç dosyanıza ekler. Yeni bir terminal açın ve
 `prism-mlx` komutu.
 
@@ -107,12 +107,12 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-PrismMLX şu anda Apple silicon ve Python 3.12 üzerinde macOS gerektirir.
+PrismMLX şu anda Apple silicon ve Python 3.12'de macOS'ü gerektiriyor.
 
 <a id="quick-start"></a>
 ## Hızlı başlangıç
 
-Hugging Face'ten veya yerel bir yerden herhangi bir uyumlu LFM3 MLX kontrol noktasına hizmet verin
+LFM3 MLX numaralı herhangi bir uyumlu kontrol noktasına veya Hugging Face numaralı telefondan hizmet verin
 dizin. Bu örnek, projenin gerçekleştirilmesi sırasında kullanılan yayınlanmış denetim noktasını sabitler.
 kalite değerlendirmesi:
 
@@ -136,13 +136,35 @@ Uyumlu bir DFlash taslak hazırlayıcı şu şekilde etkinleştirilebilir:
 Başlangıç raporları, her aşama tamamlandığında ilerleme kaydeder:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
+
+Model yükleme, terminal içi bir ilerleme çubuğu içerir:
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+Hizmet verirken PrismMLX aktif istek durumunu ve ölçülen motoru rapor eder
+Her 10 saniyede bir verim:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+Aralığı saniye cinsinden değiştirmek için `PRISMMLX_LOG_INTERVAL`'yı ayarlayın.
 
 Geçerli sunucu aynı anda bir çalışan ve bir dizi çalıştırır:
 `--max-num-seqs 1`. Hizmet arayüzü kasıtlı olarak odaklanmıştır ve ortaya çıkar
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-Açgözlü bir tamamlama oluşturun:
+Talimatları takip eden bir sohbet tamamlama oluşturun:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+Akış için `"stream": true`'i ayarlayın ve sunucu tarafından gönderilen olayları kullanın.
+akış `data: [DONE]` ile biter ve bağlantıyı kapatır:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-Aynı uç nokta OpenAI uyumlu bir istemciyle çalışır:
+Aynı sohbet uç noktası OpenAI uyumlu bir istemciyle çalışır:
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` ham metnin devamı için kullanılabilir durumdadır. Kullanım
+Sorular ve talimatları takip eden görevler için `/v1/chat/completions`.
 
 Durum kontrolleri kimlik doğrulama gerektirmez:
 
@@ -201,25 +252,25 @@ curl http://127.0.0.1:8000/health
 <a id="serving-options"></a>
 ## Sunum seçenekleri
 
-`prism-mlx serve` aşağıdaki seçenekleri sunar:
+`prism-mlx serve` aşağıdaki seçenekleri gösterir:
 
 | Bayrak | Amaç |
 |---|---|
 | `model` | Yerel MLX dizini veya Hugging Face depo kimliği |
-| `--revision` | Hugging Face dallandırma, etiketleme veya taahhüt etme |
+| `--revision` | Hugging Face dallan, etiketle veya onayla |
 | `--host`, `--port` | Bağlantı adresi ve HTTP bağlantı noktası |
-| `--api-key` | `/v1` rotaları için taşıyıcı veya `x-api-key` kimlik doğrulaması |
+| `--api-key` | `/v1` rota için taşıyıcı veya `x-api-key` kimlik doğrulaması |
 | `--served-model-name` | `/v1/models` tarafından döndürülen model tanımlayıcı |
 | `--max-model-len` | Denetim noktası yapılandırmasıyla sınırlanan bağlam sınırı |
 | `--max-num-seqs` | Eşzamanlılık isteyin; şu anda `1` ile sınırlıdır |
-| `--draft-model` | LFM3 DFlash taslak hazırlayıcı dizini |
-| `--no-speculation` | Aramayı ve DFlash spekülasyonunu devre dışı bırakın |
+| `--draft-model` | LFM3 DFlash taslak hazırlayıcı rehberi |
+| `--no-speculation` | Aramayı ve DFlash spekülasyonunu devre dışı bırak |
 | `--prefill-chunk` | Ön doldurma öbeği başına işlenen bilgi istemi belirteçleri |
 | `--pipeline` / `--no-pipeline` | Tek belirteçli ana makine ardışık düzenini etkinleştirme veya devre dışı bırakma |
-| `--compile-conv` | LFM3 evrişim bloklarını derleyin |
+| `--compile-conv` | LFM3 evrişim bloğunu derleyin |
 | `--optimized-attention` | Sigorta destekli kısa dikkat projeksiyonları |
 | `--upstream-long` | Uzun LFM3 istemleri için yukarı akış oluşturmayı kullanın |
-| `--table-rope` / `--no-table-rope` | Ortak LFM3 döner konumlarını önbelleğe alın |
+| `--table-rope` / `--no-table-rope` | Önbellek ortak LFM3 döner konumlar |
 | `--wire-weights` / `--no-wire-weights` | Hasta ağırlıklarını kablolu tutun |
 | `--stream-interval` | Akış halindeki her bir öbek halinde gruplandırılmış jetonlar |
 
@@ -247,7 +298,7 @@ CLI ayrıca ham üretimi de ortaya çıkarır:
 | Qwen4 yoğun / MoE metni | Evet | Hayır | Hayır | Genel hedef kod çözme |
 | Gemma4 metni | Evet | Hayır | Hayır | Yukarı akış nesil yolu |
 
-Model desteği hala kurulu `mlx-vlm` adaptörlerine ve
+Model desteği hala kurulu `mlx-vlm` adaptörlere ve
 kontrol noktasının tensör düzeni. PrismMLX daha önce kendi versiyonlu paketlerini doğruluyor
 onları yüklüyorum:
 
@@ -273,7 +324,7 @@ Motor başına ölçülen 50 talepten gözlemlenen kod çözme oranları. Tutula
 | Ollama | 26.88 tokens/s | 7,42× |
 
 Karşılaştırma, yanıt doğruluğunu değil kod çözme hızını ölçer. PrismMLX ve oMLX
-aynı 0,973 GB LFM3 MLX-Q4 paketini kullanın. Ollama, 1,68 GB NVFP4 LFM3 kullanır
+aynı 0,973 GB LFM3 MLX-Q4 paketini kullanın. Ollama, 1,68 GB NVFP4 kullanıyor LFM3
 paket, yani bu baytla aynı olmaktan ziyade aynı model ailesi karşılaştırmasıdır
 nicemleme. Tüm istekler ve çıktılar burada
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl).
@@ -281,13 +332,13 @@ nicemleme. Tüm istekler ve çıktılar burada
 <a id="design"></a>
 ## Tasarım
 
-PrismMLX genel olarak tek bir kod çözme modu uygulamak yerine her isteği yönlendirir:
+PrismMLX, genel olarak tek bir kod çözme modunu uygulamak yerine her isteği yönlendirir:
 
 1. Yerel model paketini yükleyin ve doğrulayın.
 2. Desteklenen füzyon ve derleme geçişlerini uygulayın.
 3. İstemi önceden doldurun ve yalnızca hedef, arama veya DFlash kod çözmeyi seçin.
 4. Spekülatif belirteçleri hedef modelle doğrulayın.
-5. Taahhütlü belirteçleri OpenAI uyumlu arayüz aracılığıyla aktarın.
+5. Taahhüt edilen belirteçleri OpenAI uyumlu arayüz aracılığıyla aktarın.
 
 Mevcut çalışma zamanı kasıtlı olarak tek istektir: sürekli toplu işlem,
 çok istemcili planlama ve kalıcı önek önbelleğinin yeniden kullanımı uygulanmaz.
@@ -297,10 +348,10 @@ Yukarıdaki tek akışlı sonuçlar.
 <a id="documentation"></a>
 ## Belgeler
 
-- [Mimari](ARCHITECTURE.md)
+- [Mimarlık](ARCHITECTURE.md)
 - [Performans metodolojisi](PERFORMANCE.md)
 - [Karşılaştırma paketi ve ham sonuçlar](benchmarks/README.md)
-- [Kuantizasyon ve paket doğrulaması](quantization/README.md)
+- [Kuantizasyon ve paket doğrulama](quantization/README.md)
 - [Katkıda Bulunuyor](CONTRIBUTING.md)
 - [Güvenlik politikası](SECURITY.md)
 - [Apache-2.0 lisansı](LICENSE)

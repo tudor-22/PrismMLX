@@ -61,7 +61,7 @@
 PrismMLX is an MLX inference engine for supported local text models. It combines
 ordinary target decoding with workload-aware lookup speculation, optional DFlash
 speculation and exact target verification. It also provides an OpenAI-compatible
-completion server with a focused `prism-mlx serve` command.
+chat and completion server with a focused `prism-mlx serve` command.
 
 ## Highlights
 
@@ -80,7 +80,7 @@ to 23:42:46 GMT on an 8 GiB Apple A18 Pro.
 
 - Exact target-token verification wherever speculation is enabled.
 - Versioned MLX model bundles with checksums, tensor layouts and aliases.
-- OpenAI-compatible `/v1/completions` and `/v1/models` endpoints.
+- OpenAI-compatible chat, completion and model-list endpoints.
 
 <a id="install"></a>
 ## Install
@@ -136,13 +136,35 @@ A compatible DFlash drafter can be enabled with
 Startup reports progress as each stage completes:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
+
+Model loading includes an in-terminal progress bar:
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+While serving, PrismMLX reports active request state and measured engine
+throughput every 10 seconds:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+Set `PRISMMLX_LOG_INTERVAL` to change the interval in seconds.
 
 The current server runs one worker and one sequence at a time:
 `--max-num-seqs 1`. Its serving interface is intentionally focused and exposes
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-Create a greedy completion:
+Create an instruction-following chat completion:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+For streaming, set `"stream": true` and consume the server-sent events. The
+stream ends with `data: [DONE]` and closes the connection:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-The same endpoint works with an OpenAI-compatible client:
+The same chat endpoint works with an OpenAI-compatible client:
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` remains available for raw text continuation. Use
+`/v1/chat/completions` for questions and instruction-following tasks.
 
 Health checks do not require authentication:
 

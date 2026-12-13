@@ -21,7 +21,7 @@
 
 <p align="center">
   <strong>Testado em MacBook Neo · Apple A18 Pro · 8 GiB de memória unificada</strong><br>
-  O desenvolvimento do M5 Ultra estará disponível em breve.
+  O desenvolvimento M5 Ultra estará disponível em breve.
 </p>
 
 <p align="center">
@@ -58,29 +58,29 @@
   <a href="README.he.md">עברית</a>
 </p>
 
-PrismMLX é um mecanismo de inferência MLX para modelos de texto locais suportados. Combina
+PrismMLX é um mecanismo de inferência MLX para modelos de texto local suportados. Combina
 decodificação de destino comum com especulação de pesquisa com reconhecimento de carga de trabalho, opcional DFlash
 especulação e verificação exata do alvo. Ele também fornece um compatível com OpenAI
-servidor de conclusão com um comando `prism-mlx serve` focado.
+servidor de bate-papo e conclusão com um comando `prism-mlx serve` focado.
 
 ## Destaques
 
 ### Taxa de transferência máxima de decodificação gravada
 
-| Motor | Máximo registado | Aceleração PrismMLX |
+| Motor | Máximo registado | PrismMLX aceleração |
 |---|---:|---:|
 | **PrismMLX** | **199,43 tokens/s** | **1,00×** |
-| oMLX | 48.36 tokens/s | 4,12× |
-| Ollama | 26.88 tokens/s | 7,42× |
+| oMLX | 48,36 tokens/s | 4,12× |
+| Ollama | 26,88 tokens/s | 7,42× |
 
 Medido durante a execução de 10 tarefas no mundo real em 12 de dezembro de 2026 a partir das 23:34:23
-às 23:42:46 GMT em um Apple A18 Pro de 8 GiB.
+às 23:42:46 GMT em um 8 GiB Apple A18 Pro.
 
 ### Tempo de execução
 
 - Verificação exata do token alvo sempre que a especulação estiver habilitada.
 - Pacotes de modelos MLX versionados com somas de verificação, layouts de tensores e aliases.
-- Endpoints `/v1/completions` e `/v1/models` compatíveis com OpenAI.
+- Terminais de chat, conclusão e lista de modelos compatíveis com OpenAI.
 
 <a id="install"></a>
 ## Instalar
@@ -112,7 +112,7 @@ PrismMLX atualmente requer macOS em Apple silicon e Python 3.12.
 <a id="quick-start"></a>
 ## Início rápido
 
-Sirva qualquer ponto de verificação LFM3 MLX compatível de Hugging Face ou um local
+Sirva qualquer ponto de verificação LFM3 MLX compatível de Hugging Face ou local
 diretório. Este exemplo fixa o ponto de verificação publicado usado durante o projeto
 avaliação de qualidade:
 
@@ -136,18 +136,41 @@ Um desenhista DFlash compatível pode ser habilitado com
 A inicialização relata o progresso à medida que cada estágio é concluído:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
-O servidor atual executa um trabalhador e uma sequência por vez:
-`--max-num-seqs 1`. Sua interface de serviço é intencionalmente focada e expõe
-somente opções implementadas pelo tempo de execução PrismMLX.
+O carregamento do modelo inclui uma barra de progresso no terminal:
 
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+Durante a veiculação, PrismMLX relata o estado da solicitação ativa e o mecanismo medido
+taxa de transferência a cada 10 segundos:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+Defina `PRISMMLX_LOG_INTERVAL` para alterar o intervalo em segundos.
+
+O servidor atual executa um trabalhador e uma sequência por vez:
+`--max-num-seqs 1`. Sua interface de atendimento é intencionalmente focada e expõe
+apenas opções implementadas pelo tempo de execução PrismMLX.
+
+99100000074</a>
 <a id="use-the-api"></a>
 ## Use a API
 
@@ -158,22 +181,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-Crie uma conclusão gananciosa:
+Crie uma conclusão de bate-papo com instruções:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+Para streaming, defina `"stream": true` e consuma os eventos enviados pelo servidor. O
+stream termina com `data: [DONE]` e fecha a conexão:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-O mesmo endpoint funciona com um cliente compatível com OpenAI:
+O mesmo endpoint de chat funciona com um cliente compatível com OpenAI:
 
 ```python
 from openai import OpenAI
@@ -183,14 +227,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` permanece disponível para continuação de texto bruto. Usar
+`/v1/chat/completions` para perguntas e tarefas de acompanhamento de instruções.
 
 As verificações de integridade não exigem autenticação:
 
@@ -198,6 +250,7 @@ As verificações de integridade não exigem autenticação:
 curl http://127.0.0.1:8000/health
 ```
 
+99100000076</a>
 <a id="serving-options"></a>
 ## Opções de exibição
 
@@ -206,20 +259,20 @@ curl http://127.0.0.1:8000/health
 | Bandeira | Finalidade |
 |---|---|
 | `model` | Diretório local MLX ou ID do repositório Hugging Face |
-| `--revision` | Hugging Face ramificação, marcação ou confirmação |
+| `--revision` | Hugging Face branch, tag ou commit |
 | `--host`, `--port` | Endereço de ligação e porta HTTP |
-| `--api-key` | Autenticação de portador ou `x-api-key` para rotas `/v1` |
-| `--served-model-name` | Identificador de modelo retornado por `/v1/models` |
+| `--api-key` | Autenticação ao portador ou `x-api-key` para rotas `/v1` |
+| `--served-model-name` | Identificador do modelo retornado por `/v1/models` |
 | `--max-model-len` | Limite de contexto, limitado pela configuração do ponto de verificação |
 | `--max-num-seqs` | Solicitar simultaneidade; atualmente limitado a `1` |
-| `--draft-model` | LFM3 DFlash diretório do desenhista |
+| `--draft-model` | LFM3 DFlash diretório de desenhistas |
 | `--no-speculation` | Desativar pesquisa e especulação DFlash |
 | `--prefill-chunk` | Tokens de prompt processados ​​por bloco de pré-preenchimento |
 | `--pipeline` / `--no-pipeline` | Habilitar ou desabilitar pipeline de host de um token |
-| `--compile-conv` | Compilar blocos de convolução LFM3 |
+| `--compile-conv` | Compilar LFM3 blocos de convolução |
 | `--optimized-attention` | Projeções de atenção curta suportadas por fusível |
-| `--upstream-long` | Use geração upstream para prompts LFM3 longos |
-| `--table-rope` / `--no-table-rope` | Cache de posições rotativas comuns LFM3 |
+| `--upstream-long` | Use geração upstream para prompts longos LFM3 |
+| `--table-rope` / `--no-table-rope` | Cache comum LFM3 posições rotativas |
 | `--wire-weights` / `--no-wire-weights` | Mantenha os pesos dos residentes conectados |
 | `--stream-interval` | Tokens agrupados em cada pedaço transmitido |
 
@@ -236,12 +289,13 @@ A CLI também expõe a geração bruta:
   --table-rope
 ```
 
+99100000078</a>
 <a id="models"></a>
 ## Modelos
 
 | Família modelo | Geração de texto | Especulação de pesquisa | Neural DFlash | Verificação especializada |
 |---|---:|---:|---:|---:|
-| LFM3 MLX texto | Sim | Sim | Sim | LFM3 convolução e caminhos rotativos |
+| LFM3 MLX texto | Sim | Sim | Sim | LFM3 convolução e trajetórias rotativas |
 | LFM3 Omni | Caminho do texto | Não avaliado | Não | Componentes de texto fundidos |
 | Texto denso Qwen3.5 | Sim | Não conectado | Não | Verificador MTP exato adaptativo |
 | Texto denso / MoE Qwen4 | Sim | Não | Não | Decodificação de alvo genérico |
@@ -256,24 +310,25 @@ BUNDLE="/path/to/versioned-bundle"
 .venv/bin/python quantization/verify_bundle.py "$BUNDLE"
 ```
 
+99100000080</a>
 <a id="performance"></a>
 ## Desempenho
 
-Todos os resultados abaixo usam um **Apple A18 Pro, memória unificada de 8 GiB** e 96 tokens
+Todos os resultados abaixo usam uma memória unificada **Apple A18 Pro, 8 GiB** e 96 tokens
 gerações máximas e cinco pares de ordem de motor rotacionados. Estes são máximos
 taxas de decodificação observadas de 50 solicitações medidas por mecanismo. A corrida retida
 começou em 12 de dezembro de 2026 às 23:34:23 GMT e terminou às 23:42:46 GMT.
 
 ### Taxa de transferência de decodificação
 
-| Motor | Taxa máxima de descodificação registada | Aceleração PrismMLX |
+| Motor | Taxa máxima de descodificação registada | PrismMLX aceleração |
 |---|---:|---:|
 | **PrismMLX** | **199,43 tokens/s** | **1,00×** |
-| oMLX | 48.36 tokens/s | 4,12× |
-| Ollama | 26.88 tokens/s | 7,42× |
+| oMLX | 48,36 tokens/s | 4,12× |
+| Ollama | 26,88 tokens/s | 7,42× |
 
 O benchmark mede a taxa de decodificação, não a correção da resposta. PrismMLX e oMLX
-use o mesmo pacote LFM3 MLX-Q4 de 0,973 GB. Ollama usa um NVFP4 LFM3 de 1,68 GB
+use o mesmo pacote LFM3 MLX-Q4 de 0,973 GB. Ollama usa um NVFP4 de 1,68 GB LFM3
 pacote, de modo que é uma comparação da mesma família de modelos em vez de byte idêntico
 quantização. Solicitações e resultados completos estão em
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl).
@@ -294,6 +349,7 @@ o agendamento multicliente e a reutilização persistente do cache de prefixo n�
 Essas cargas de trabalho devem ser avaliadas separadamente, em vez de inferidas a partir do
 resultados de fluxo único acima.
 
+99100000084</a>
 <a id="documentation"></a>
 ## Documentação
 

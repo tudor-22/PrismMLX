@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <strong>ทดสอบกับ MacBook Neo · Apple A18 Pro · หน่วยความจำรวม 8 GiB</strong><br>
-  การพัฒนา M5 Ultra กำลังจะมาเร็วๆ นี้
+  <strong>ทดสอบบน MacBook Neo · Apple A18 Pro · หน่วยความจำรวม 8 GiB</strong><br>
+  การพัฒนา M5 Ultra กำลังจะมาในเร็วๆ นี้
 </p>
 
 <p align="center">
@@ -58,10 +58,10 @@
   <a href="README.he.md">עברית</a>
 </p>
 
-PrismMLX คือเอ็นจิ้นการอนุมาน MLX สำหรับโมเดลข้อความโลคัลที่รองรับ มันรวมกัน
-การถอดรหัสเป้าหมายทั่วไปพร้อมการเก็งกำไรการค้นหาที่รับรู้เวิร์กโหลด ตัวเลือกเสริม DFlash
-การเก็งกำไรและการตรวจสอบเป้าหมายที่แน่นอน และยังรองรับ OpenAI อีกด้วย
-เซิร์ฟเวอร์ที่สมบูรณ์พร้อมคำสั่ง `prism-mlx serve` ที่เน้น
+PrismMLX เป็นเครื่องมืออนุมาน MLX สำหรับโมเดลข้อความในเครื่องที่รองรับ มันรวมกัน
+การถอดรหัสเป้าหมายทั่วไปพร้อมการเก็งกำไรการค้นหาที่รับรู้เวิร์กโหลด ตัวเลือก DFlash
+การเก็งกำไรและการตรวจสอบเป้าหมายที่แน่นอน นอกจากนี้ยังมี OpenAI ที่เข้ากันได้
+เซิร์ฟเวอร์แชทและเสร็จสิ้นด้วยคำสั่ง `prism-mlx serve` ที่เน้น
 
 ## ไฮไลท์
 
@@ -79,22 +79,22 @@ PrismMLX คือเอ็นจิ้นการอนุมาน MLX สำ
 ### รันไทม์
 
 - การตรวจสอบโทเค็นเป้าหมายที่แน่นอนในทุกที่ที่เปิดใช้งานการเก็งกำไร
-- โมเดล MLX เวอร์ชันบันเดิลพร้อมเช็คซัม เค้าโครงเทนเซอร์ และนามแฝง
-- จุดสิ้นสุด OpenAI ที่เข้ากันได้กับ `/v1/completions` และ `/v1/models`
+- ชุดโมเดล MLX เวอร์ชันที่มีเช็คซัม เค้าโครงเทนเซอร์ และนามแฝง
+- OpenAI - จุดสิ้นสุดการแชทที่เข้ากันได้ ความสมบูรณ์ และรายการโมเดล
 
 <a id="install"></a>
 ## ติดตั้ง
 
 ### ตัวติดตั้งบรรทัดเดียว
 
-ติดตั้งกลไกการอนุมาน PrismMLX, Python 3.12 และรันไทม์
+ติดตั้งเครื่องมืออนุมาน PrismMLX Python 3.12 และรันไทม์
 การพึ่งพา:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
 ```
 
-โปรแกรมติดตั้งจะสร้าง `~/.prismmlx` เชื่อมโยง `prism-mlx` เข้ากับ `~/.local/bin` และ
+โปรแกรมติดตั้งจะสร้าง `~/.prismmlx` ลิงก์ `prism-mlx` เข้าสู่ `~/.local/bin` และ
 เพิ่มไดเร็กทอรีนั้นลงในไฟล์เริ่มต้นเชลล์ของคุณ เปิดเทอร์มินัลใหม่แล้วใช้
 คำสั่ง `prism-mlx`
 
@@ -107,7 +107,7 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-ปัจจุบัน PrismMLX ต้องการ macOS บน Apple silicon และ Python 3.12
+ขณะนี้ PrismMLX ต้องใช้ macOS บน Apple silicon และ Python 3.12
 
 <a id="quick-start"></a>
 ## เริ่มต้นอย่างรวดเร็ว
@@ -130,19 +130,41 @@ prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
   --api-key local
 ```
 
-สามารถเปิดใช้งานเครื่องร่าง DFlash ที่เข้ากันได้
+สามารถเปิดใช้งานเครื่องมือร่าง DFlash ที่เข้ากันได้
 `--draft-model /path/to/compatible-drafter`.
 
 การเริ่มต้นรายงานความคืบหน้าเมื่อแต่ละขั้นตอนเสร็จสมบูรณ์:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
+
+การโหลดโมเดลจะมีแถบความคืบหน้าในเทอร์มินัล:
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+ขณะให้บริการ PrismMLX รายงานสถานะคำขอที่ใช้งานอยู่และเครื่องมือที่วัดได้
+ปริมาณงานทุกๆ 10 วินาที:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+ตั้งค่า `PRISMMLX_LOG_INTERVAL` เพื่อเปลี่ยนช่วงเวลาเป็นวินาที
 
 เซิร์ฟเวอร์ปัจจุบันรันผู้ปฏิบัติงานหนึ่งรายและทีละลำดับ:
 `--max-num-seqs 1`. ส่วนต่อประสานการให้บริการนั้นเน้นและเปิดเผยอย่างตั้งใจ
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-สร้างความสำเร็จที่โลภ:
+สร้างคำสั่งตามการแชทให้เสร็จสิ้น:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+สำหรับการสตรีม ให้ตั้งค่า `"stream": true` และใช้เหตุการณ์ที่เซิร์ฟเวอร์ส่ง ที่
+สตรีมลงท้ายด้วย `data: [DONE]` และปิดการเชื่อมต่อ:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-ตำแหน่งข้อมูลเดียวกันใช้งานได้กับไคลเอ็นต์ที่เข้ากันได้กับ OpenAI:
+จุดสิ้นสุดการแชทเดียวกันใช้งานได้กับไคลเอ็นต์ที่เข้ากันได้กับ OpenAI:
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` ยังคงพร้อมใช้งานสำหรับข้อความดิบต่อเนื่อง ใช้
+`/v1/chat/completions` สำหรับคำถามและงานตามคำสั่ง
 
 การตรวจสุขภาพไม่จำเป็นต้องมีการตรวจสอบสิทธิ์:
 
@@ -201,14 +252,14 @@ curl http://127.0.0.1:8000/health
 <a id="serving-options"></a>
 ## ตัวเลือกการให้บริการ
 
-`prism-mlx serve` แสดงตัวเลือกต่อไปนี้:
+`prism-mlx serve` เปิดเผยตัวเลือกต่อไปนี้:
 
 | ตั้งค่าสถานะ | วัตถุประสงค์ |
 |---|---|
-| `model` | ไดเร็กทอรี MLX แบบโลคัลหรือ ID ที่เก็บ Hugging Face
-| `--revision` | Hugging Face สาขา แท็กหรือคอมมิต |
+| `model` | ไดเร็กทอรี MLX ในเครื่องหรือ ID ที่เก็บ Hugging Face |
+| `--revision` | Hugging Face สาขา แท็ก หรือคอมมิต |
 | `--host`, `--port` | ผูกที่อยู่และพอร์ต HTTP |
-| `--api-key` | การพิสูจน์ตัวตน Bearer หรือ `x-api-key` สำหรับเส้นทาง `/v1` |
+| `--api-key` | การตรวจสอบสิทธิ์ผู้ถือหรือ `x-api-key` สำหรับเส้นทาง `/v1` |
 | `--served-model-name` | ตัวระบุโมเดลที่ส่งคืนโดย `/v1/models` |
 | `--max-model-len` | ขีดจำกัดบริบท ต่อยอดโดยการกำหนดค่าจุดตรวจสอบ |
 | `--max-num-seqs` | ขอความเห็นพ้องต้องกัน; ปัจจุบันจำกัดอยู่ที่ `1` |
@@ -216,9 +267,9 @@ curl http://127.0.0.1:8000/health
 | `--no-speculation` | ปิดการใช้งานการค้นหาและการเก็งกำไร DFlash |
 | `--prefill-chunk` | โทเค็นพร้อมท์ที่ประมวลผลต่อก้อนที่เติมไว้ล่วงหน้า |
 | `--pipeline` / `--no-pipeline` | เปิดใช้งานหรือปิดใช้งานไปป์ไลน์โฮสต์โทเค็นเดียว |
-| `--compile-conv` | คอมไพล์บล็อกการบิด LFM3 |
+| `--compile-conv` | คอมไพล์ LFM3 บล็อกการบิด |
 | `--optimized-attention` | ฟิวส์รองรับการฉายภาพความสนใจระยะสั้น |
-| `--upstream-long` | ใช้การสร้างอัปสตรีมสำหรับพร้อมท์ LFM3 |
+| `--upstream-long` | ใช้การสร้างอัปสตรีมเป็นเวลานาน LFM3 พร้อมท์ |
 | `--table-rope` / `--no-table-rope` | แคชทั่วไป LFM3 ตำแหน่งหมุน |
 | `--wire-weights` / `--no-wire-weights` | เก็บตุ้มน้ำหนักแบบมีสาย |
 | `--stream-interval` | โทเค็นที่จัดกลุ่มไว้ในแต่ละก้อนที่สตรีม |
@@ -247,7 +298,7 @@ CLI ยังเปิดเผยการสร้างดิบ:
 | Qwen4 หนาแน่น / ข้อความ MoE | ใช่ | ไม่ | ไม่ | การถอดรหัสเป้าหมายทั่วไป |
 | ข้อความ Gemma4 | ใช่ | ไม่ | ไม่ | เส้นทางการสร้างต้นน้ำ |
 
-การสนับสนุนโมเดลยังคงขึ้นอยู่กับอะแด็ปเตอร์ `mlx-vlm` ที่ติดตั้งไว้และ
+การสนับสนุนโมเดลยังคงขึ้นอยู่กับอะแดปเตอร์ `mlx-vlm` ที่ติดตั้งและ
 รูปแบบเทนเซอร์ของจุดตรวจ PrismMLX ตรวจสอบบันเดิลเวอร์ชันของตัวเองก่อน
 กำลังโหลด:
 
@@ -273,7 +324,7 @@ BUNDLE="/path/to/versioned-bundle"
 | Ollama | 26.88 tokens/s | 7.42× |
 
 เกณฑ์มาตรฐานวัดอัตราการถอดรหัส ไม่ใช่คำตอบที่ถูกต้อง PrismMLX และ oMLX
-ใช้บันเดิล LFM3 MLX-Q4 ขนาด 0.973 GB เดียวกัน Ollama ใช้ NVFP4 1.68 GB LFM3
+ใช้บันเดิล 0.973 GB LFM3 MLX-Q4 เดียวกัน Ollama ใช้ NVFP4 ขนาด 1.68 GB LFM3
 บันเดิลเพื่อให้เป็นการเปรียบเทียบตระกูลรุ่นเดียวกันแทนที่จะเป็นไบต์ที่เหมือนกัน
 การหาปริมาณ คำขอและเอาต์พุตทั้งหมดอยู่ในแล้ว
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl)
@@ -285,7 +336,7 @@ PrismMLX กำหนดเส้นทางคำขอแต่ละรา�
 
 1. โหลดและตรวจสอบความถูกต้องของชุดโมเดลในเครื่อง
 2. ใช้ฟิวชั่นและการคอมไพล์พาสที่รองรับ
-3. กรอกข้อความแจ้งล่วงหน้าและเลือกเฉพาะเป้าหมาย การค้นหา หรือการถอดรหัส DFlash
+3. กรอกข้อความแจ้งล่วงหน้าและเลือกเฉพาะเป้าหมาย การค้นหา หรือถอดรหัส DFlash
 4. ตรวจสอบโทเค็นเก็งกำไรด้วยโมเดลเป้าหมาย
 5. สตรีมโทเค็นที่คอมมิตผ่านอินเทอร์เฟซที่เข้ากันได้กับ OpenAI
 
@@ -299,7 +350,7 @@ PrismMLX กำหนดเส้นทางคำขอแต่ละรา�
 
 - [สถาปัตยกรรม](ARCHITECTURE.md)
 - [วิธีการปฏิบัติงาน](PERFORMANCE.md)
-- [ชุดเกณฑ์มาตรฐานและผลลัพธ์ดิบ](benchmarks/README.md)
+- [ชุดมาตรฐานและผลลัพธ์ดิบ](benchmarks/README.md)
 - [การตรวจสอบปริมาณและการรวมกลุ่ม](quantization/README.md)
 - [มีส่วนร่วม](CONTRIBUTING.md)
 - [นโยบายความปลอดภัย](SECURITY.md)

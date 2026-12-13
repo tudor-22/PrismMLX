@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>উচ্চ-থ্রুপুট MLX অনুমান ইঞ্জিন।</strong><br>
+  <strong>উচ্চ-থ্রুপুট MLX ইনফারেন্স ইঞ্জিন।</strong><br>
   Apple silicon-এর জন্য যথার্থ-টিউন করা হয়েছে।
 </p>
 
@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <strong>MacBook Neo · Apple A18 Pro · 8 GiB ইউনিফাইড মেমরিতে পরীক্ষা করা হয়েছে</strong><br>
-  M5 Ultra ডেভেলপমেন্ট শীঘ্রই আসছে।
+  <strong>পরীক্ষা করা হয়েছে MacBook Neo · Apple A18 Pro · 8 GiB ইউনিফাইড মেমরি</strong><br>
+  M5 Ultra ডেভেলপমেন্ট শীঘ্রই আসছে৷
 </p>
 
 <p align="center">
@@ -58,16 +58,16 @@
   <a href="README.he.md">עברית</a>
 </p>
 
-PrismMLX সমর্থিত স্থানীয় পাঠ্য মডেলের জন্য একটি MLX অনুমান ইঞ্জিন। এটি একত্রিত হয়
-ওয়ার্কলোড-সচেতন লুকআপ স্পেকুলেশন সহ সাধারণ লক্ষ্য ডিকোডিং, ঐচ্ছিক DFlash
-অনুমান এবং সঠিক লক্ষ্য যাচাইকরণ। এটি একটি OpenAI- সামঞ্জস্যপূর্ণও প্রদান করে
-একটি নিবদ্ধ `prism-mlx serve` কমান্ড সহ সমাপ্তি সার্ভার।
+সমর্থিত স্থানীয় পাঠ্য মডেলগুলির জন্য PrismMLX হল একটি MLX অনুমান ইঞ্জিন৷ এটি একত্রিত হয়
+ওয়ার্কলোড-সচেতন লুকআপ অনুমান সহ সাধারণ লক্ষ্য ডিকোডিং, ঐচ্ছিক DFlash
+অনুমান এবং সঠিক লক্ষ্য যাচাইকরণ। এটি একটি OpenAI-সামঞ্জস্যপূর্ণও প্রদান করে
+একটি ফোকাস করা `prism-mlx serve` কমান্ড সহ চ্যাট এবং সমাপ্তি সার্ভার।
 
 ## হাইলাইট
 
 ### সর্বোচ্চ রেকর্ডকৃত ডিকোড থ্রুপুট
 
-| ইঞ্জিন | সর্বোচ্চ রেকর্ড করা | PrismMLX স্পিডআপ |
+| ইঞ্জিন | সর্বোচ্চ রেকর্ড করা | PrismMLX গতি |
 |---|---:|---:|
 | **PrismMLX** | **199.43 tokens/s** | **1.00×** |
 | oMLX | 48.36 tokens/s | 4.12× |
@@ -80,7 +80,7 @@ PrismMLX সমর্থিত স্থানীয় পাঠ্য মড�
 
 - সঠিক লক্ষ্য-টোকেন যাচাইকরণ যেখানেই অনুমান সক্ষম।
 - চেকসাম, টেনসর লেআউট এবং উপনাম সহ সংস্করণযুক্ত MLX মডেল বান্ডেল।
-- OpenAI-সামঞ্জস্যপূর্ণ `/v1/completions` এবং `/v1/models` শেষ পয়েন্ট।
+- OpenAI-সামঞ্জস্যপূর্ণ চ্যাট, সমাপ্তি এবং মডেল-তালিকা শেষ পয়েন্ট।
 
 <a id="install"></a>
 ## ইন্সটল করুন
@@ -94,7 +94,7 @@ PrismMLX ইনফারেন্স ইঞ্জিন, Python 3.12 এবং �
 curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
 ```
 
-ইনস্টলার `~/.prismmlx` তৈরি করে, `prism-mlx` এর সাথে `~/.local/bin` লিঙ্ক করে এবং
+ইনস্টলার `~/.prismmlx` তৈরি করে, `prism-mlx` কে `~/.local/bin`-এ লিঙ্ক করে এবং
 আপনার শেল স্টার্টআপ ফাইলে সেই ডিরেক্টরি যোগ করে। একটি নতুন টার্মিনাল খুলুন এবং ব্যবহার করুন
 `prism-mlx` কমান্ড।
 
@@ -107,7 +107,7 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-PrismMLX-এর বর্তমানে Apple silicon এবং Python 3.12-এ macOS প্রয়োজন৷
+PrismMLX বর্তমানে Apple silicon এবং Python 3.12-এ macOS প্রয়োজন৷
 
 <a id="quick-start"></a>
 ## দ্রুত শুরু
@@ -136,17 +136,39 @@ prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
 প্রতিটি পর্যায় সম্পূর্ণ হওয়ার সাথে সাথে স্টার্টআপ অগ্রগতির প্রতিবেদন করে:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
+
+মডেল লোডিংয়ে একটি ইন-টার্মিনাল অগ্রগতি বার অন্তর্ভুক্ত রয়েছে:
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+পরিবেশন করার সময়, PrismMLX সক্রিয় অনুরোধের অবস্থা এবং পরিমাপ করা ইঞ্জিন রিপোর্ট করে
+প্রতি 10 সেকেন্ডে থ্রুপুট:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+সেকেন্ডের মধ্যে ব্যবধান পরিবর্তন করতে `PRISMMLX_LOG_INTERVAL` সেট করুন।
 
 বর্তমান সার্ভারটি একবারে একজন কর্মী এবং একটি ক্রম চালায়:
 `--max-num-seqs 1`। এর পরিবেশন ইন্টারফেস ইচ্ছাকৃতভাবে ফোকাস করা হয় এবং প্রকাশ করে
-শুধুমাত্র PrismMLX রানটাইম দ্বারা বাস্তবায়িত বিকল্পগুলি৷
+শুধুমাত্র PrismMLX রানটাইম দ্বারা প্রয়োগ করা বিকল্পগুলি৷
 
 <a id="use-the-api"></a>
 ## API ব্যবহার করুন
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-একটি লোভী সমাপ্তি তৈরি করুন:
+একটি নির্দেশ-নিম্নলিখিত চ্যাট সমাপ্তি তৈরি করুন:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+স্ট্রিমিংয়ের জন্য, `"stream": true` সেট করুন এবং সার্ভার-প্রেরিত ইভেন্টগুলি ব্যবহার করুন৷ দ
+স্ট্রীম `data: [DONE]` দিয়ে শেষ হয় এবং সংযোগ বন্ধ করে:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-একই শেষ পয়েন্ট একটি OpenAI- সামঞ্জস্যপূর্ণ ক্লায়েন্টের সাথে কাজ করে:
+একই চ্যাট এন্ডপয়েন্ট একটি OpenAI-সামঞ্জস্যপূর্ণ ক্লায়েন্টের সাথে কাজ করে:
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` অপরিশোধিত পাঠ্য অব্যাহত রাখার জন্য উপলব্ধ থাকে। ব্যবহার করুন
+`/v1/chat/completions` প্রশ্ন এবং নির্দেশনা-পরবর্তী কাজের জন্য।
 
 স্বাস্থ্য পরীক্ষার জন্য প্রমাণীকরণের প্রয়োজন নেই:
 
@@ -208,10 +259,10 @@ curl http://127.0.0.1:8000/health
 | `model` | স্থানীয় MLX ডিরেক্টরি বা Hugging Face সংগ্রহস্থল আইডি |
 | `--revision` | Hugging Face শাখা, ট্যাগ বা কমিট |
 | `--host`, `--port` | ঠিকানা এবং HTTP পোর্ট বাঁধা |
-| `--api-key` | বাহক বা `/v1` রুটের জন্য `x-api-key` প্রমাণীকরণ |
-| `--served-model-name` | মডেল শনাক্তকারী `/v1/models` |
+| `--api-key` | `/v1` রুটের জন্য বাহক বা `x-api-key` প্রমাণীকরণ |
+| `--served-model-name` | মডেল শনাক্তকারী `/v1/models` | দ্বারা ফিরে এসেছে
 | `--max-model-len` | প্রসঙ্গ সীমা, চেকপয়েন্ট কনফিগারেশন দ্বারা সীমাবদ্ধ |
-| `--max-num-seqs` | সঙ্গতি অনুরোধ; বর্তমানে `1` |
+| `--max-num-seqs` | সঙ্গতি অনুরোধ; বর্তমানে সীমাবদ্ধ `1` |
 | `--draft-model` | LFM3 DFlash ড্রাফটার ডিরেক্টরি |
 | `--no-speculation` | লুকআপ এবং DFlash অনুমান অক্ষম করুন |
 | `--prefill-chunk` | প্রম্পট টোকেন প্রতি প্রিফিল খণ্ডে প্রক্রিয়া করা হয় |
@@ -219,7 +270,7 @@ curl http://127.0.0.1:8000/health
 | `--compile-conv` | কম্পাইল LFM3 কনভোলিউশন ব্লক |
 | `--optimized-attention` | ফিউজ সমর্থিত সংক্ষিপ্ত মনোযোগ অনুমান |
 | `--upstream-long` | দীর্ঘ LFM3 প্রম্পটের জন্য আপস্ট্রিম জেনারেশন ব্যবহার করুন |
-| `--table-rope` / `--no-table-rope` | ক্যাশে সাধারণ LFM3 ঘূর্ণমান অবস্থান |
+| `--table-rope` / `--no-table-rope` | ক্যাশে সাধারণ LFM3 রোটারি অবস্থান |
 | `--wire-weights` / `--no-wire-weights` | আবাসিক ওজন তারযুক্ত রাখুন |
 | `--stream-interval` | টোকেনগুলি প্রতিটি প্রবাহিত অংশে গোষ্ঠীবদ্ধ |
 
@@ -241,13 +292,13 @@ CLI কাঁচা প্রজন্মকেও প্রকাশ করে:
 
 | মডেল পরিবার | পাঠ্য প্রজন্ম | অনুমান দেখুন | নিউরাল DFlash | বিশেষ যাচাইকরণ |
 |---|---:|---:|---:|---:|
-| LFM3 MLX পাঠ্য | হ্যাঁ | হ্যাঁ | হ্যাঁ | LFM3 কনভোলিউশন এবং ঘূর্ণমান পথ |
-| LFM3 Omni | পাঠ্য পথ | বেঞ্চমার্ক নয় | না | ফিউজড টেক্সট উপাদান |
+| LFM3 MLX পাঠ্য | হ্যাঁ | হ্যাঁ | হ্যাঁ | LFM3 কনভোলিউশন এবং রোটারি পাথ |
+| LFM3 ওমনি | পাঠ্য পথ | বেঞ্চমার্ক নয় | না | ফিউজড টেক্সট উপাদান |
 | Qwen3.5 ঘন পাঠ | হ্যাঁ | তারযুক্ত নয় | না | অভিযোজিত সঠিক MTP যাচাইকারী |
 | Qwen4 ঘন / MoE পাঠ্য | হ্যাঁ | না | না | জেনেরিক টার্গেট ডিকোডিং |
 | Gemma4 পাঠ্য | হ্যাঁ | না | না | উজানে প্রজন্মের পথ |
 
-মডেল সমর্থন এখনও ইনস্টল করা `mlx-vlm` অ্যাডাপ্টার এবং উপর নির্ভর করে
+মডেল সমর্থন এখনও ইনস্টল করা `mlx-vlm` অ্যাডাপ্টারের উপর নির্ভর করে এবং
 চেকপয়েন্টের টেনসর লেআউট। PrismMLX আগে তার নিজস্ব সংস্করণের বান্ডিল যাচাই করে
 তাদের লোড করা হচ্ছে:
 
@@ -266,14 +317,14 @@ BUNDLE="/path/to/versioned-bundle"
 
 ### ডিকোড থ্রুপুট
 
-| ইঞ্জিন | সর্বোচ্চ রেকর্ডকৃত ডিকোড রেট | PrismMLX স্পিডআপ |
+| ইঞ্জিন | সর্বোচ্চ রেকর্ডকৃত ডিকোড রেট | PrismMLX গতি |
 |---|---:|---:|
 | **PrismMLX** | **199.43 tokens/s** | **1.00×** |
 | oMLX | 48.36 tokens/s | 4.12× |
 | Ollama | 26.88 tokens/s | 7.42× |
 
 বেঞ্চমার্ক ডিকোড রেট পরিমাপ করে, উত্তরের সঠিকতা নয়। PrismMLX এবং oMLX
-একই 0.973 GB LFM3 MLX-Q4 বান্ডেল ব্যবহার করুন। Ollama একটি 1.68 GB NVFP4 LFM3 ব্যবহার করে
+একই 0.973 GB LFM3 MLX-Q4 বান্ডেল ব্যবহার করুন৷ Ollama একটি 1.68 GB NVFP4 ব্যবহার করে LFM3
 বান্ডিল, যাতে এটি বাইট-অভিন্ন না হয়ে একই-মডেল-পরিবারের তুলনা
 পরিমাপ সম্পূর্ণ অনুরোধ এবং আউটপুট আছে
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl)।
@@ -287,7 +338,7 @@ PrismMLX বিশ্বব্যাপী একটি ডিকোডিং �
 2. সমর্থিত ফিউশন এবং কম্পাইলেশন পাস প্রয়োগ করুন।
 3. প্রম্পটটি প্রিফিল করুন এবং শুধুমাত্র-টার্গেট, লুকআপ বা DFlash ডিকোডিং বেছে নিন।
 4. লক্ষ্য মডেলের সাথে অনুমানমূলক টোকেন যাচাই করুন।
-5. OpenAI-সামঞ্জস্যপূর্ণ ইন্টারফেসের মাধ্যমে প্রতিশ্রুতিবদ্ধ টোকেন স্ট্রিম করুন।
+5. প্রতিশ্রুতিবদ্ধ টোকেনগুলি OpenAI-সামঞ্জস্যপূর্ণ ইন্টারফেসের মাধ্যমে স্ট্রিম করুন।
 
 বর্তমান রানটাইম ইচ্ছাকৃতভাবে একক অনুরোধ: ক্রমাগত ব্যাচিং,
 বহু-ক্লায়েন্ট সময়সূচী এবং স্থায়ী উপসর্গ-ক্যাশে পুনঃব্যবহার প্রয়োগ করা হয় না।
@@ -300,8 +351,8 @@ PrismMLX বিশ্বব্যাপী একটি ডিকোডিং �
 - [স্থাপত্য](ARCHITECTURE.md)
 - [কর্মক্ষমতা পদ্ধতি](PERFORMANCE.md)
 - [বেঞ্চমার্ক স্যুট এবং কাঁচা ফলাফল](benchmarks/README.md)
-- [কোয়ান্টাইজেশন এবং বান্ডেল বৈধতা](quantization/README.md)
-- [অবদান দিচ্ছেন](CONTRIBUTING.md)
+- [পরিমাণকরণ এবং বান্ডিল যাচাইকরণ](quantization/README.md)
+- [অবদান করছেন](CONTRIBUTING.md)
 - [নিরাপত্তা নীতি](SECURITY.md)
 - [Apache-2.0 লাইসেন্স](LICENSE)
 

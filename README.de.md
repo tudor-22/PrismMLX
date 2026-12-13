@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>MLX-Inferenz-Engine mit hohem Durchsatz.</strong><br>
+  <strong>MLX Inferenz-Engine mit hohem Durchsatz.</strong><br>
   Präzise abgestimmt auf Apple silicon.
 </p>
 
@@ -21,7 +21,7 @@
 
 <p align="center">
   <strong>Getestet auf MacBook Neo · Apple A18 Pro · 8 GiB Unified Memory</strong><br>
-  M5 Ultra-Entwicklung kommt bald.
+  M5 Ultra Die Entwicklung erfolgt bald.
 </p>
 
 <p align="center">
@@ -60,8 +60,8 @@
 
 PrismMLX ist eine MLX Inferenz-Engine für unterstützte lokale Textmodelle. Es verbindet
 normale Zieldekodierung mit Workload-bewusster Lookup-Spekulation, optional DFlash
-Spekulation und genaue Zielüberprüfung. Es bietet auch einen OpenAI-kompatiblen
-Abschlussserver mit einem fokussierten `prism-mlx serve`-Befehl.
+Spekulation und genaue Zielüberprüfung. Es bietet auch eine OpenAI-Kompatibilität
+Chat- und Abschlussserver mit einem fokussierten `prism-mlx serve`-Befehl.
 
 ## Highlights
 
@@ -79,8 +79,8 @@ bis 23:42:46 GMT auf einem 8 GiB Apple A18 Pro.
 ### Laufzeit
 
 - Genaue Ziel-Token-Verifizierung, wo immer Spekulation möglich ist.
-- Versionierte MLX-Modellpakete mit Prüfsummen, Tensor-Layouts und Aliasnamen.
-- OpenAI-kompatible `/v1/completions`- und `/v1/models`-Endpunkte.
+- Versionierte MLX-Modellpakete mit Prüfsummen, Tensor-Layouts und Aliasen.
+- OpenAI-kompatible Chat-, Vervollständigungs- und Modelllisten-Endpunkte.
 
 <a id="install"></a>
 ## Installieren
@@ -96,7 +96,7 @@ curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh |
 
 Das Installationsprogramm erstellt `~/.prismmlx`, verknüpft `prism-mlx` mit `~/.local/bin` und
 Fügt dieses Verzeichnis zu Ihrer Shell-Startdatei hinzu. Öffnen Sie ein neues Terminal und verwenden Sie das
-`prism-mlx`-Befehl.
+`prism-mlx` Befehl.
 
 ### Manuelle Entwicklungsinstallation
 
@@ -112,7 +112,7 @@ PrismMLX erfordert derzeit macOS auf Apple silicon und Python 3.12.
 <a id="quick-start"></a>
 ## Schnellstart
 
-Bedienen Sie jeden kompatiblen LFM3 MLX-Prüfpunkt von Hugging Face oder einem lokalen Standort aus
+Bedienen Sie jeden kompatiblen LFM3 MLX Kontrollpunkt von Hugging Face oder einem lokalen
 Verzeichnis. In diesem Beispiel wird der veröffentlichte Prüfpunkt angeheftet, der während des Projekts verwendet wurde
 Qualitätsbewertung:
 
@@ -130,23 +130,45 @@ prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
   --api-key local
 ```
 
-Ein kompatibler DFlash Drafter kann mit aktiviert werden
+Ein kompatibler Drafter DFlash kann mit aktiviert werden
 `--draft-model /path/to/compatible-drafter`.
 
 Der Start meldet den Fortschritt, wenn jede Phase abgeschlossen ist:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
+Das Laden des Modells umfasst einen Fortschrittsbalken im Terminal:
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+Während der Bereitstellung meldet PrismMLX den aktiven Anforderungsstatus und die gemessene Engine
+Durchsatz alle 10 Sekunden:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+Stellen Sie `PRISMMLX_LOG_INTERVAL` ein, um das Intervall in Sekunden zu ändern.
+
 Der aktuelle Server führt jeweils einen Worker und eine Sequenz aus:
-`--max-num-seqs 1`. Die Bedienoberfläche ist bewusst fokussiert und offengelegt
-Nur Optionen, die von der PrismMLX-Laufzeitumgebung implementiert werden.
+`--max-num-seqs 1`. Die Bedienoberfläche ist bewusst fokussiert und freigelegt
+Nur Optionen, die von der Laufzeit PrismMLX implementiert werden.
 
 <a id="use-the-api"></a>
 ## Verwenden Sie die API
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-Erstellen Sie eine gierige Vervollständigung:
+Erstellen Sie einen Chat-Abschluss gemäß den Anweisungen:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+Legen Sie für Streaming `"stream": true` fest und nutzen Sie die vom Server gesendeten Ereignisse. Die
+Stream endet mit `data: [DONE]` und schließt die Verbindung:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-Derselbe Endpunkt funktioniert mit einem OpenAI-kompatiblen Client:
+Derselbe Chat-Endpunkt funktioniert mit einem OpenAI-kompatiblen Client:
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` bleibt für die Fortsetzung im Rohtext verfügbar. Benutzen
+`/v1/chat/completions` für Fragen und Aufgaben zur Befolgung von Anweisungen.
 
 Für Gesundheitsprüfungen ist keine Authentifizierung erforderlich:
 
@@ -201,25 +252,25 @@ curl http://127.0.0.1:8000/health
 <a id="serving-options"></a>
 ## Servieroptionen
 
-`prism-mlx serve` stellt die folgenden Optionen bereit:
+`prism-mlx serve` macht die folgenden Optionen verfügbar:
 
 | Flagge | Zweck |
 |---|---|
-| `model` | Lokales MLX-Verzeichnis oder Hugging Face-Repository-ID |
-| `--revision` | Hugging Face verzweigen, markieren oder festschreiben |
+| `model` | Lokales Verzeichnis MLX oder Hugging Face Repository-ID |
+| `--revision` | Hugging Face verzweigen, taggen oder festschreiben |
 | `--host`, `--port` | Bind-Adresse und HTTP-Port |
-| `--api-key` | Bearer- oder `x-api-key`-Authentifizierung für `/v1`-Routen |
+| `--api-key` | Bearer- oder `x-api-key`-Authentifizierung für `/v1` Routen |
 | `--served-model-name` | Von `/v1/models` | zurückgegebene Modellkennung
 | `--max-model-len` | Kontextlimit, begrenzt durch die Checkpoint-Konfiguration |
-| `--max-num-seqs` | Parallelität anfordern; derzeit beschränkt auf `1` |
+| `--max-num-seqs` | Parallelität anfordern; derzeit begrenzt auf `1` |
 | `--draft-model` | LFM3 DFlash Verfasserverzeichnis |
-| `--no-speculation` | Deaktivieren Sie die Suche und Spekulation DFlash |
+| `--no-speculation` | Suche und DFlash Spekulation deaktivieren |
 | `--prefill-chunk` | Prompt-Tokens, die pro Prefill-Block verarbeitet werden |
 | `--pipeline` / `--no-pipeline` | Ein-Token-Host-Pipelining aktivieren oder deaktivieren |
-| `--compile-conv` | Kompilieren Sie LFM3-Faltungsblöcke |
+| `--compile-conv` | Kompilieren Sie LFM3 Faltungsblöcke |
 | `--optimized-attention` | Fuse unterstützte kurze Aufmerksamkeitsprojektionen |
-| `--upstream-long` | Verwenden Sie die Upstream-Generierung für lange LFM3-Eingabeaufforderungen |
-| `--table-rope` / `--no-table-rope` | Cache gemeinsame LFM3 Drehpositionen |
+| `--upstream-long` | Verwenden Sie die Upstream-Generierung für lange LFM3 Eingabeaufforderungen |
+| `--table-rope` / `--no-table-rope` | Cache gemeinsam LFM3 Drehpositionen |
 | `--wire-weights` / `--no-wire-weights` | Halten Sie die Gewichte der Bewohner verkabelt |
 | `--stream-interval` | In jedem gestreamten Block gruppierte Token |
 
@@ -273,7 +324,7 @@ begann am 12. Dezember 2026 um 23:34:23 GMT und endete um 23:42:46 GMT.
 | Ollama | 26,88 tokens/s | 7,42× |
 
 Der Benchmark misst die Dekodierungsrate, nicht die Antwortkorrektheit. PrismMLX und oMLX
-Verwenden Sie dasselbe 0,973 GB große LFM3 MLX-Q4-Paket. Ollama verwendet einen 1,68 GB NVFP4 LFM3
+Verwenden Sie das gleiche 0,973-GB-Paket LFM3 MLX-Q4. Ollama verwendet einen 1,68 GB NVFP4 LFM3
 Bundle, es handelt sich also um einen Vergleich mit der gleichen Modellfamilie und nicht um einen byteidentischen Vergleich
 Quantisierung. Vollständige Anfragen und Ausgaben liegen vor
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl).

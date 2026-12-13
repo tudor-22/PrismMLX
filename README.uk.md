@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>Високопродуктивний механізм логічного висновку MLX.</strong><br>
-  Точне налаштування для Apple silicon.
+  Точна настройка для Apple silicon.
 </p>
 
 <p align="center">
@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <strong>Протестовано на MacBook Neo · Apple A18 Pro · 8 ГБ уніфікованої пам’яті</strong><br>
-  Розробка M5 Ultra буде незабаром.
+  <strong>Перевірено на MacBook Neo · Apple A18 Pro · Об’єднана пам’ять 8 ГБ</strong><br>
+  Розробка M5 Ultra незабаром.
 </p>
 
 <p align="center">
@@ -59,9 +59,9 @@
 </p>
 
 PrismMLX — це механізм висновку MLX для підтримуваних локальних текстових моделей. Це поєднує
-звичайне цільове декодування з спекуляцією пошуку з урахуванням робочого навантаження, опціонально DFlash
-спекуляція і точна цільова перевірка. Він також забезпечує сумісність із OpenAI
-сервер завершення за допомогою сфокусованої команди `prism-mlx serve`.
+звичайне цільове декодування з спекуляцією пошуку з урахуванням робочого навантаження, необов’язково DFlash
+спекуляція і точна цільова перевірка. Він також забезпечує сумісність з OpenAI
+сервер чату та завершення з фокусованою командою `prism-mlx serve`.
 
 ## Основні моменти
 
@@ -70,8 +70,8 @@ PrismMLX — це механізм висновку MLX для підтриму�
 | Двигун | Максимальна зареєстрована | PrismMLX прискорення |
 |---|---:|---:|
 | **PrismMLX** | **199,43 tokens/s** | **1,00×** |
-| oMLX | 48.36 tokens/s | 4,12× |
-| Ollama | 26.88 tokens/s | 7,42× |
+| oMLX | 48,36 tokens/s | 4,12× |
+| Ollama | 26,88 tokens/s | 7,42× |
 
 Виміряно під час виконання 10 завдань у реальному світі 12 грудня 2026 р. з 23:34:23
 до 23:42:46 GMT на 8 GiB Apple A18 Pro.
@@ -79,8 +79,8 @@ PrismMLX — це механізм висновку MLX для підтриму�
 ### Час виконання
 
 - Точна перевірка цільового токена, де ввімкнено спекуляції.
-— Версійні набори моделей MLX із контрольними сумами, тензорними макетами та псевдонімами.
-- OpenAI-сумісні кінцеві точки `/v1/completions` і `/v1/models`.
+— Версії MLX пакетів моделей із контрольними сумами, тензорними макетами та псевдонімами.
+- OpenAI-сумісні кінцеві точки чату, завершення та списку моделей.
 
 <a id="install"></a>
 ## Встановити
@@ -94,7 +94,7 @@ PrismMLX — це механізм висновку MLX для підтриму�
 curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
 ```
 
-Інсталятор створює `~/.prismmlx`, пов’язує `prism-mlx` із `~/.local/bin` і
+Інсталятор створює `~/.prismmlx`, зв’язує `prism-mlx` у `~/.local/bin` і
 додає цей каталог до файлу запуску оболонки. Відкрийте новий термінал і використовуйте
 Команда `prism-mlx`.
 
@@ -112,7 +112,7 @@ PrismMLX наразі вимагає macOS на Apple silicon і Python 3.12.
 <a id="quick-start"></a>
 ## Швидкий старт
 
-Обслуговуйте будь-який сумісний контрольно-пропускний пункт LFM3 MLX від Hugging Face або місцевого
+Обслуговувати будь-який сумісний контрольно-пропускний пункт LFM3 MLX від Hugging Face або місцевого
 каталог. У цьому прикладі закріплюється опублікована контрольна точка, яка використовується під час проекту
 оцінка якості:
 
@@ -130,22 +130,44 @@ prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
   --api-key local
 ```
 
-Можна ввімкнути сумісний проектувальник DFlash
+Можна ввімкнути сумісний DFlash редактор
 `--draft-model /path/to/compatible-drafter`.
 
 Запуск звітує про хід виконання кожного етапу:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
+Завантаження моделі містить індикатор прогресу в терміналі:
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+Під час обслуговування PrismMLX повідомляє про активний стан запиту та виміряний механізм
+пропускна здатність кожні 10 секунд:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+Встановіть `PRISMMLX_LOG_INTERVAL`, щоб змінити інтервал у секундах.
+
 Поточний сервер одночасно запускає один робочий процес і одну послідовність:
-`--max-num-seqs 1`. Його інтерфейс обслуговування навмисно зосереджений і викриває
+`--max-num-seqs 1`. Його інтерфейс обслуговування навмисно зосереджений і відкриває
 лише параметри, реалізовані середою виконання PrismMLX.
 
 <a id="use-the-api"></a>
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-Створіть жадібне завершення:
+Створіть завершення чату за інструкцією:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+Для потокового передавання встановіть `"stream": true` і споживайте події, надіслані сервером. The
+потік закінчується на `data: [DONE]` і закриває з'єднання:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-Та сама кінцева точка працює з OpenAI-сумісним клієнтом:
+Та сама кінцева точка чату працює з клієнтом, сумісним з OpenAI:
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` залишається доступним для продовження необробленого тексту. використання
+`/v1/chat/completions` для питань та інструктажів.
 
 Перевірки працездатності не вимагають автентифікації:
 
@@ -205,21 +256,21 @@ curl http://127.0.0.1:8000/health
 
 | Прапор | Призначення |
 |---|---|
-| `model` | Локальний каталог MLX або ідентифікатор сховища Hugging Face |
-| `--revision` | Hugging Face розгалуження, позначення або фіксація |
+| `model` | Локальний каталог MLX або сховище Hugging Face ID |
+| `--revision` | Hugging Face розгалуження, тег або фіксація |
 | `--host`, `--port` | Адреса прив’язки та порт HTTP |
-| `--api-key` | Аутентифікація носія або `x-api-key` для маршрутів `/v1` |
-| `--served-model-name` | Ідентифікатор моделі, повернутий `/v1/models` |
+| `--api-key` | Носій або автентифікація `x-api-key` для маршрутів `/v1` |
+| `--served-model-name` | Ідентифікатор моделі повернуто `/v1/models` |
 | `--max-model-len` | Обмеження контексту, обмежене конфігурацією контрольної точки |
 | `--max-num-seqs` | Паралельність запитів; наразі обмежено `1` |
-| `--draft-model` | Каталог розробників LFM3 DFlash |
-| `--no-speculation` | Вимкнути пошук і спекуляції DFlash |
+| `--draft-model` | LFM3 DFlash каталог редакторів |
+| `--no-speculation` | Вимкнути пошук і DFlash спекуляції |
 | `--prefill-chunk` | Жетони підказок, оброблені на порцію попереднього заповнення |
 | `--pipeline` / `--no-pipeline` | Увімкнути або вимкнути конвеєрну конвеєрну роботу хоста з одним маркером |
-| `--compile-conv` | Скомпілюйте блоки згортки LFM3 |
+| `--compile-conv` | Скомпілюйте LFM3 блоків згортки |
 | `--optimized-attention` | Запобіжник підтримує короткі проекції уваги |
-| `--upstream-long` | Використовуйте вихідну генерацію для довгих підказок LFM3 |
-| `--table-rope` / `--no-table-rope` | Кеш загальні LFM3 поворотні позиції |
+| `--upstream-long` | Використовуйте вихідну генерацію для довгих запитів LFM3 |
+| `--table-rope` / `--no-table-rope` | Кеш загальний LFM3 поворотні позиції |
 | `--wire-weights` / `--no-wire-weights` | Тримайте постійні ваги підключеними |
 | `--stream-interval` | Жетони, згруповані в кожен потоковий блок |
 
@@ -239,10 +290,10 @@ curl http://127.0.0.1:8000/health
 <a id="models"></a>
 ## Моделі
 
-| Модель сім'ї | Генерація тексту | Пошук спекуляцій | Neural DFlash | Спеціалізована перевірка |
+| Модель сім'ї | Генерація тексту | Пошук спекуляцій | Нейрон DFlash | Спеціалізована перевірка |
 |---|---:|---:|---:|---:|
-| LFM3 MLX текст | Так | Так | Так | LFM3 згортки та поворотні траєкторії |
-| LFM3 Omni | Текстовий шлях | Не перевірено | Ні | Компоненти злитого тексту |
+| LFM3 MLX текст | Так | Так | Так | LFM3 згорткові та поворотні |
+| LFM3 Омні | Текстовий шлях | Не перевірено | Ні | Компоненти злитого тексту |
 | Qwen3.5 густий текст | Так | Не дротовий | Ні | Адаптивний точний верифікатор MTP |
 | Qwen4 dense / текст MoE | Так | Ні | Ні | Універсальне цільове декодування |
 | Текст Gemma4 | Так | Ні | Ні | Вихідний шлях генерації |
@@ -259,7 +310,7 @@ BUNDLE="/path/to/versioned-bundle"
 <a id="performance"></a>
 ## Продуктивність
 
-Для всіх наведених нижче результатів використовується **Apple A18 Pro, уніфікована пам’ять 8 ГБ**, 96 маркерів
+Усі результати нижче використовують уніфіковану пам’ять **Apple A18 Pro, 8 ГБ**, 96 маркерів
 максимальне число поколінь і п'ять змінних пар двигунів. Це максимум
 спостерігається швидкість декодування з 50 виміряних запитів на механізм. Збережений пробіг
 розпочався 12 грудня 2026 року о 23:34:23 GMT і закінчився о 23:42:46 GMT.
@@ -269,11 +320,11 @@ BUNDLE="/path/to/versioned-bundle"
 | Двигун | Максимальна записана швидкість декодування | PrismMLX прискорення |
 |---|---:|---:|
 | **PrismMLX** | **199,43 tokens/s** | **1,00×** |
-| oMLX | 48.36 tokens/s | 4,12× |
-| Ollama | 26.88 tokens/s | 7,42× |
+| oMLX | 48,36 tokens/s | 4,12× |
+| Ollama | 26,88 tokens/s | 7,42× |
 
-Тест вимірює швидкість декодування, а не правильність відповіді. PrismMLX і oMLX
-використовуйте той самий пакет LFM3 MLX-Q4 на 0,973 ГБ. Ollama використовує 1,68 ГБ NVFP4 LFM3
+Тест вимірює швидкість декодування, а не правильність відповіді. PrismMLX та oMLX
+використовуйте той самий пакет 0,973 ГБ LFM3 MLX-Q4. Ollama використовує 1,68 ГБ NVFP4 LFM3
 bundle, тому це порівняння сімейства однакових моделей, а не ідентичність байтів
 квантування. Повні запити та виходи є
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl).
@@ -281,13 +332,13 @@ bundle, тому це порівняння сімейства однакових
 <a id="design"></a>
 ## Дизайн
 
-PrismMLX направляє кожен запит, а не застосовує один режим декодування глобально:
+PrismMLX маршрутизує кожен запит, а не застосовує один режим декодування глобально:
 
 1. Завантажте та перевірте пакет локальної моделі.
 2. Застосуйте підтримувані проходи злиття та компіляції.
-3. Попередньо заповніть підказку та виберіть лише цільове декодування, пошук або декодування DFlash.
+3. Попередньо заповніть запит і виберіть декодування лише цільового призначення, пошуку або DFlash.
 4. Перевірте спекулятивні токени за допомогою цільової моделі.
-5. Потокове передавання закріплених маркерів через OpenAI-сумісний інтерфейс.
+5. Потокова передача закріплених маркерів через OpenAI-сумісний інтерфейс.
 
 Поточний час виконання навмисне єдиний запит: безперервне пакетування,
 багатоклієнтське планування та повторне використання постійного кешу префіксів не реалізовано.
@@ -297,15 +348,15 @@ PrismMLX направляє кожен запит, а не застосовує 
 <a id="documentation"></a>
 ## Документація
 
-- [Архітектура] (ARCHITECTURE.md)
-- [Методологія продуктивності] (PERFORMANCE.md)
+- [Архітектура](ARCHITECTURE.md)
+- [Методологія ефективності](PERFORMANCE.md)
 - [Набір тестів і необроблені результати] (benchmarks/README.md)
 - [Квантування та перевірка пакетів] (quantization/README.md)
 - [Внесок](CONTRIBUTING.md)
 - [Політика безпеки](SECURITY.md)
-- [Ліцензія Apache-2.0](LICENSE)
+- [ліцензія Apache-2.0](LICENSE)
 
 ## Активи бренду
 
-- [Чорний словесний знак] (assets/brand/PrismMLX-wordmark-black-transparent.png)
-- [Білий словесний знак] (assets/brand/PrismMLX-wordmark-white-transparent.png)
+- [Чорний словесний знак](assets/brand/PrismMLX-wordmark-black-transparent.png)
+- [Білий словесний знак](assets/brand/PrismMLX-wordmark-white-transparent.png)

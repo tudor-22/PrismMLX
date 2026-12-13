@@ -16,6 +16,7 @@ dependencies = [
   "numpy",
   "safetensors",
   "tokenizers==0.23.3",
+  "tqdm==4.70.1",
   "transformers==5.27.0",
 ]
 

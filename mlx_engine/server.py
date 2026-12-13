@@ -49,29 +49,44 @@ def main(argv=None):
     model_label = (f"{args.model}@{args.revision}"
                    if args.revision is not None else args.model)
     draft = None if args.no_speculation else args.draft_model
-    try:
-        serve(
-            model_path,
-            args.port,
-            False,
-            args.table_rope,
-            args.prefill_chunk,
-            args.pipeline,
-            False,
-            compile_conv=args.compile_conv,
-            upstream_long=args.upstream_long,
-            dflash_path=draft,
-            wire_weights=args.wire_weights,
-            stream_batch=args.stream_interval,
-            optimized_attention=args.optimized_attention,
-            host=args.host,
-            api_key=args.api_key,
-            served_model_name=args.served_model_name,
-            max_model_len=args.max_model_len,
-            model_label=model_label,
-        )
-    except KeyboardInterrupt:
-        print("INFO Application shutdown complete")
+    launch_args = {
+        "model": args.model,
+        "revision": args.revision,
+        "host": args.host,
+        "port": args.port,
+        "served_model_name": args.served_model_name,
+        "max_model_len": args.max_model_len,
+        "max_num_seqs": args.max_num_seqs,
+        "draft_model": str(draft) if draft is not None else None,
+        "compile_conv": args.compile_conv,
+        "optimized_attention": args.optimized_attention,
+        "table_rope": args.table_rope,
+        "upstream_long": args.upstream_long,
+        "wire_weights": args.wire_weights,
+        "pipeline": args.pipeline,
+        "api_key_configured": bool(args.api_key),
+    }
+    serve(
+        model_path,
+        args.port,
+        False,
+        args.table_rope,
+        args.prefill_chunk,
+        args.pipeline,
+        False,
+        compile_conv=args.compile_conv,
+        upstream_long=args.upstream_long,
+        dflash_path=draft,
+        wire_weights=args.wire_weights,
+        stream_batch=args.stream_interval,
+        optimized_attention=args.optimized_attention,
+        host=args.host,
+        api_key=args.api_key,
+        served_model_name=args.served_model_name,
+        max_model_len=args.max_model_len,
+        model_label=model_label,
+        launch_args=launch_args,
+    )
 
 
 if __name__ == "__main__":

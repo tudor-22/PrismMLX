@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <strong>Diuji pada MacBook Neo · Apple A18 Pro · memori terpadu 8 GiB</strong><br>
-  Pengembangan M5 Ultra akan segera hadir.
+  <strong>Diuji pada MacBook Neo · Apple A18 Pro · 8 GiB memori terpadu</strong><br>
+  M5 Ultra pengembangan akan segera hadir.
 </p>
 
 <p align="center">
@@ -61,13 +61,13 @@
 PrismMLX adalah mesin inferensi MLX untuk model teks lokal yang didukung. Ini menggabungkan
 decoding target biasa dengan spekulasi pencarian sadar beban kerja, opsional DFlash
 spekulasi dan verifikasi target yang tepat. Ini juga menyediakan yang kompatibel dengan OpenAI
-server penyelesaian dengan perintah `prism-mlx serve` yang terfokus.
+server obrolan dan penyelesaian dengan perintah `prism-mlx serve` terfokus.
 
 ## Sorotan
 
 ### Throughput dekode maksimum yang direkam
 
-| Mesin | Maksimum yang tercatat | Kecepatan PrismMLX |
+| Mesin | Maksimum yang tercatat | PrismMLX percepatan |
 |---|---:|---:|
 | **PrismMLX** | **199,43 tokens/s** | **1,00×** |
 | oMLX | 48,36 tokens/s | 4,12× |
@@ -80,23 +80,23 @@ hingga 23:42:46 GMT pada 8 GiB Apple A18 Pro.
 
 - Verifikasi token target yang tepat di mana pun spekulasi diaktifkan.
 - Paket model MLX berversi dengan checksum, tata letak tensor, dan alias.
-- Titik akhir OpenAI yang kompatibel dengan `/v1/completions` dan `/v1/models`.
+- OpenAI titik akhir obrolan, penyelesaian, dan daftar model yang kompatibel.
 
 <a id="install"></a>
 ## Instal
 
 ### Pemasang satu baris
 
-Instal mesin inferensi PrismMLX, Python 3.12 dan runtime-nya
+Instal PrismMLX mesin inferensi, Python 3.12 dan waktu prosesnya
 ketergantungan:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
 ```
 
-Penginstal membuat `~/.prismmlx`, menautkan `prism-mlx` ke `~/.local/bin`, dan
+Pemasang membuat `~/.prismmlx`, menautkan `prism-mlx` ke `~/.local/bin`, dan
 menambahkan direktori itu ke file startup shell Anda. Buka terminal baru dan gunakan
-Perintah `prism-mlx`.
+`prism-mlx` perintah.
 
 ### Penginstalan pengembangan manual
 
@@ -107,7 +107,7 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-PrismMLX saat ini memerlukan macOS di Apple silicon dan Python 3.12.
+PrismMLX saat ini memerlukan macOS pada Apple silicon dan Python 3.12.
 
 <a id="quick-start"></a>
 ## Mulai cepat
@@ -130,19 +130,41 @@ prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
   --api-key local
 ```
 
-Perancang DFlash yang kompatibel dapat diaktifkan dengan
+DFlash drafter yang kompatibel dapat diaktifkan dengan
 `--draft-model /path/to/compatible-drafter`.
 
 Startup melaporkan kemajuan saat setiap tahap selesai:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
+
+Pemuatan model mencakup bilah kemajuan antar terminal:
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+Saat menayangkan, PrismMLX melaporkan status permintaan aktif dan mesin terukur
+throughput setiap 10 detik:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+Setel `PRISMMLX_LOG_INTERVAL` untuk mengubah interval dalam hitungan detik.
 
 Server saat ini menjalankan satu pekerja dan satu urutan dalam satu waktu:
 `--max-num-seqs 1`. Antarmuka penyajiannya sengaja difokuskan dan diekspos
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-Buat penyelesaian serakah:
+Buat penyelesaian obrolan mengikuti instruksi:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+Untuk streaming, setel `"stream": true` dan gunakan peristiwa yang dikirim server. Itu
+streaming diakhiri dengan `data: [DONE]` dan menutup koneksi:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-Titik akhir yang sama berfungsi dengan klien yang kompatibel dengan OpenAI:
+Endpoint chat yang sama berfungsi dengan klien yang kompatibel dengan OpenAI:
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` tetap tersedia untuk kelanjutan teks mentah. Gunakan
+`/v1/chat/completions` untuk pertanyaan dan tugas mengikuti instruksi.
 
 Pemeriksaan kondisi tidak memerlukan autentikasi:
 
@@ -205,21 +256,21 @@ curl http://127.0.0.1:8000/health
 
 | Bendera | Tujuan |
 |---|---|
-| `model` | Direktori MLX lokal atau ID repositori Hugging Face |
-| `--revision` | Cabang Hugging Face, tag atau komit |
+| `model` | Direktori MLX lokal atau Hugging Face ID repositori |
+| `--revision` | Hugging Face cabang, tag, atau penerapan |
 | `--host`, `--port` | Ikat alamat dan port HTTP |
-| `--api-key` | Otentikasi pembawa atau `x-api-key` untuk rute `/v1` |
+| `--api-key` | Autentikasi pembawa atau `x-api-key` untuk rute `/v1` |
 | `--served-model-name` | Pengidentifikasi model dikembalikan oleh `/v1/models` |
 | `--max-model-len` | Batas konteks, dibatasi oleh konfigurasi pos pemeriksaan |
 | `--max-num-seqs` | Minta konkurensi; saat ini terbatas pada `1` |
-| `--draft-model` | Direktori perancang LFM3 DFlash |
-| `--no-speculation` | Nonaktifkan pencarian dan spekulasi DFlash |
+| `--draft-model` | LFM3 DFlash direktori perancang |
+| `--no-speculation` | Nonaktifkan pencarian dan DFlash spekulasi |
 | `--prefill-chunk` | Token cepat diproses per potongan pra-pengisian |
 | `--pipeline` / `--no-pipeline` | Mengaktifkan atau menonaktifkan pipeline host satu token |
-| `--compile-conv` | Kompilasi blok konvolusi LFM3 |
+| `--compile-conv` | Kompilasi LFM3 blok konvolusi |
 | `--optimized-attention` | Fuse mendukung proyeksi perhatian pendek |
 | `--upstream-long` | Gunakan generasi upstream untuk perintah LFM3 yang panjang |
-| `--table-rope` / `--no-table-rope` | Cache posisi putar LFM3 yang umum |
+| `--table-rope` / `--no-table-rope` | Cache umum LFM3 posisi putar |
 | `--wire-weights` / `--no-wire-weights` | Pertahankan beban penduduk tetap terhubung |
 | `--stream-interval` | Token dikelompokkan ke dalam setiap potongan yang dialirkan |
 
@@ -239,7 +290,7 @@ CLI juga memperlihatkan generasi mentah:
 <a id="models"></a>
 ## Model
 
-| Keluarga teladan | Pembuatan teks | Spekulasi pencarian | DFlash saraf | Verifikasi khusus |
+| Keluarga teladan | Pembuatan teks | Spekulasi pencarian | Saraf DFlash | Verifikasi khusus |
 |---|---:|---:|---:|---:|
 | LFM3 MLX teks | Ya | Ya | Ya | LFM3 konvolusi dan jalur putar |
 | LFM3 Omni | Jalur teks | Tidak dijadikan patokan | Tidak | Komponen teks menyatu |
@@ -248,7 +299,7 @@ CLI juga memperlihatkan generasi mentah:
 | Teks Gemma4 | Ya | Tidak | Tidak | Jalur pembangkitan hulu |
 
 Dukungan model masih bergantung pada adaptor `mlx-vlm` yang diinstal dan
-tata letak tensor pos pemeriksaan. PrismMLX memvalidasi bundel versinya sendiri sebelumnya
+tata letak tensor pos pemeriksaan. PrismMLX memvalidasi paket berversinya sendiri sebelumnya
 memuatnya:
 
 ```sh
@@ -266,14 +317,14 @@ dimulai pada 12 Desember 2026 pukul 23:34:23 GMT dan selesai pada 23:42:46 GMT.
 
 ### Dekode throughput
 
-| Mesin | Kecepatan dekode maksimum yang tercatat | Kecepatan PrismMLX |
+| Mesin | Kecepatan dekode maksimum yang tercatat | PrismMLX percepatan |
 |---|---:|---:|
 | **PrismMLX** | **199,43 tokens/s** | **1,00×** |
 | oMLX | 48,36 tokens/s | 4,12× |
 | Ollama | 26,88 tokens/s | 7,42× |
 
 Tolok ukur ini mengukur kecepatan dekode, bukan kebenaran jawaban. PrismMLX dan oMLX
-gunakan bundel LFM3 MLX-Q4 0,973 GB yang sama. Ollama menggunakan NVFP4 1,68 GB LFM3
+gunakan paket 0,973 GB LFM3 MLX-Q4 yang sama. Ollama menggunakan NVFP4 1,68 GB LFM3
 bundel, jadi itu adalah perbandingan keluarga model yang sama, bukan identik byte
 kuantisasi. Permintaan dan keluaran lengkap sudah masuk
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl).
@@ -281,13 +332,13 @@ kuantisasi. Permintaan dan keluaran lengkap sudah masuk
 <a id="design"></a>
 ## Desain
 
-PrismMLX merutekan setiap permintaan daripada menerapkan satu mode decoding secara global:
+PrismMLX mengarahkan setiap permintaan daripada menerapkan satu mode decoding secara global:
 
 1. Muat dan validasi bundel model lokal.
 2. Terapkan pass fusi dan kompilasi yang didukung.
-3. Isi terlebih dahulu prompt dan pilih decoding hanya target, pencarian, atau DFlash.
+3. Isi terlebih dahulu perintahnya dan pilih hanya target, pencarian, atau DFlash decoding.
 4. Verifikasi token spekulatif dengan model target.
-5. Streaming token yang berkomitmen melalui antarmuka yang kompatibel dengan OpenAI.
+5. Streaming token yang dikomit melalui antarmuka yang kompatibel dengan OpenAI.
 
 Runtime saat ini sengaja dibuat berdasarkan permintaan tunggal: pengelompokan berkelanjutan,
 penjadwalan multi-klien dan penggunaan kembali cache awalan yang bertahan tidak diterapkan.
@@ -299,8 +350,8 @@ hasil aliran tunggal di atas.
 
 - [Arsitektur](ARCHITECTURE.md)
 - [Metodologi kinerja](PERFORMANCE.md)
-- [Paket patokan dan hasil mentah](benchmarks/README.md)
-- [Kuantisasi dan validasi bundel](quantization/README.md)
+- [Rangkaian tolok ukur dan hasil mentah](benchmarks/README.md)
+- [Kuantisasi dan validasi paket](quantization/README.md)
 - [Berkontribusi](CONTRIBUTING.md)
 - [Kebijakan keamanan](SECURITY.md)
 - [Lisensi Apache-2.0](LICENSE)

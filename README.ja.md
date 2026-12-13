@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>高スループット MLX 推論エンジン。</strong><br>
-  Apple silicon用に精密調整。
+  Apple siliconに向けて精密に調整されています。
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 <p align="center">
   <strong>MacBook Neo · Apple A18 Pro · 8 GiB ユニファイド メモリでテスト済み</strong><br>
-  M5 Ultra の開発は近日中に開始されます。
+  M5 Ultra の開発が近々行われます。
 </p>
 
 <p align="center">
@@ -59,15 +59,15 @@
 </p>
 
 PrismMLX は、サポートされているローカル テキスト モデル用の MLX 推論エンジンです。組み合わせます
-ワークロードを認識したルックアップ推測を使用した通常のターゲット デコード、オプションの DFlash
-推測と正確なターゲットの検証。また、OpenAI 互換の機能も提供します。
-`prism-mlx serve` コマンドに焦点を当てた完了サーバー。
+ワークロードを認識したルックアップ推測を使用した通常のターゲット デコード、オプション DFlash
+推測と正確なターゲットの検証。 OpenAI 互換の機能も提供します。
+`prism-mlx serve` コマンドを中心としたチャットおよび完了サーバー。
 
 ## ハイライト
 
 ### 記録された最大デコード スループット
 
-|エンジン |記録された最大値 | PrismMLX の高速化 |
+|エンジン |記録された最大値 | PrismMLX 高速化 |
 |---|---:|---:|
 | **PrismMLX** | **199.43 tokens/s** | **1.00×** |
 | oMLX | 48.36 tokens/s | 4.12× |
@@ -80,21 +80,21 @@ PrismMLX は、サポートされているローカル テキスト モデル用
 
 - 投機が有効な場合は、正確なターゲット トークンを検証します。
 - バージョン管理された MLX モデルには、チェックサム、テンソル レイアウト、エイリアスがバンドルされています。
-- OpenAI 互換の `/v1/completions` および `/v1/models` エンドポイント。
+- OpenAI 互換のチャット、補完、およびモデルリストのエンドポイント。
 
 <a id="install"></a>
 ## インストール
 
 ### 一行インストーラー
 
-PrismMLX 推論エンジン、Python 3.12 とそのランタイムをインストールする
+PrismMLX 推論エンジン、Python 3.12 とそのランタイムをインストールします。
 依存関係:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
 ```
 
-インストーラーは `~/.prismmlx` を作成し、`prism-mlx` を `~/.local/bin` にリンクします。
+インストーラは `~/.prismmlx` を作成し、`prism-mlx` を `~/.local/bin` にリンクします。
 そのディレクトリをシェル起動ファイルに追加します。新しいターミナルを開いて、
 `prism-mlx` コマンド。
 
@@ -136,16 +136,38 @@ prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
 各ステージが完了すると、スタートアップ レポートの進行状況が表示されます。
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
+モデルの読み込みには、端末内の進行状況バーが含まれます。
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+サービス中、PrismMLX はアクティブなリクエスト状態と測定されたエンジンを報告します
+10秒ごとのスループット:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+間隔を秒単位で変更するには、`PRISMMLX_LOG_INTERVAL` を設定します。
+
 現在のサーバーは、一度に 1 つのワーカーと 1 つのシーケンスを実行します。
-`--max-num-seqs 1`。その提供インターフェースは意図的に焦点を当てており、
+`--max-num-seqs 1`. その提供インターフェイスは意図的に焦点を当てており、
 PrismMLX ランタイムによって実装されるオプションのみ。
 
 <a id="use-the-api"></a>
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-貪欲な補完を作成します。
+指示に従うチャット補完を作成します。
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+ストリーミングの場合は、`"stream": true` を設定し、サーバーから送信されたイベントを消費します。の
+ストリームは `data: [DONE]` で終了し、接続を閉じます。
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-同じエンドポイントは OpenAI 互換クライアントでも動作します。
+同じチャット エンドポイントは、OpenAI 互換クライアントでも動作します。
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` は、生のテキストの継続に引き続き使用できます。使用する
+質問や指示に従うタスクについては、`/v1/chat/completions`。
 
 ヘルスチェックには認証は必要ありません。
 
@@ -211,15 +262,15 @@ curl http://127.0.0.1:8000/health
 | `--api-key` | `/v1` ルートのベアラーまたは `x-api-key` 認証 |
 | `--served-model-name` | `/v1/models` | によって返されるモデル識別子
 | `--max-model-len` |コンテキスト制限、チェックポイント設定によって制限される |
-| `--max-num-seqs` |同時実行性を要求します。現在は `1` に限定されています |
-| `--draft-model` | LFM3 DFlash ドラフター ディレクトリ |
-| `--no-speculation` |ルックアップと DFlash 推測を無効にする |
+| `--max-num-seqs` |同時実行性を要求します。現在は `1` に制限されています |
+| `--draft-model` | LFM3 DFlash 製図者ディレクトリ |
+| `--no-speculation` |ルックアップと DFlash の推測を無効にする |
 | `--prefill-chunk` |プレフィル チャンクごとに処理されるプロンプト トークン |
 | `--pipeline` / `--no-pipeline` |ワントークンホストパイプラインを有効または無効にする |
 | `--compile-conv` | LFM3 畳み込みブロックをコンパイルする |
 | `--optimized-attention` | Fuse は短い注意力の投影をサポートしました |
-| `--upstream-long` |長い LFM3 プロンプトにはアップストリーム生成を使用します。
-| `--table-rope` / `--no-table-rope` |共通の LFM3 回転位置をキャッシュする |
+| `--upstream-long` |長い LFM3 プロンプトにはアップストリーム生成を使用する |
+| `--table-rope` / `--no-table-rope` |共通 LFM3 回転位置をキャッシュ |
 | `--wire-weights` / `--no-wire-weights` |常駐ウェイトを配線しておきます |
 | `--stream-interval` |ストリーミングされた各チャンクにグループ化されたトークン |
 
@@ -239,7 +290,7 @@ CLI は raw 生成も公開します。
 <a id="models"></a>
 ## モデル
 
-|モデルファミリー |テキスト生成 |推測の検索 |ニューラル DFlash |特化した検証 |
+|モデルファミリー |テキスト生成 |推測の検索 |ニューラルDFlash |特化した検証 |
 |---|---:|---:|---:|---:|
 | LFM3 MLX テキスト |はい |はい |はい | LFM3 畳み込みパスと回転パス |
 | LFM3 オムニ |テキストパス |ベンチマークされていません |いいえ |融合テキストコンポーネント |
@@ -266,14 +317,14 @@ BUNDLE="/path/to/versioned-bundle"
 
 ### デコード スループット
 
-|エンジン |記録された最大デコード レート | PrismMLX の高速化 |
+|エンジン |記録された最大デコード レート | PrismMLX 高速化 |
 |---|---:|---:|
 | **PrismMLX** | **199.43 tokens/s** | **1.00×** |
 | oMLX | 48.36 tokens/s | 4.12× |
 | Ollama | 26.88 tokens/s | 7.42× |
 
 ベンチマークは、回答の正しさではなく、デコード率を測定します。 PrismMLX および oMLX
-同じ 0.973 GB LFM3 MLX-Q4 バンドルを使用します。 Ollama は 1.68 GB NVFP4 を使用 LFM3
+同じ 0.973 GB LFM3 MLX-Q4 バンドルを使用します。 Ollama は 1.68 GB NVFP4 を使用します。
 バンドルなので、バイト同一ではなく、同じモデル ファミリの比較になります。
 量子化。完全なリクエストと出力は次のとおりです。
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl)。
@@ -300,7 +351,7 @@ PrismMLX は、1 つのデコード モードをグローバルに適用する�
 - [建築](ARCHITECTURE.md)
 - [パフォーマンス方法論](PERFORMANCE.md)
 - [ベンチマークスイートと生の結果](benchmarks/README.md)
-- [量子化とバンドル検証](quantization/README.md)
+- [量子化とバンドルの検証](quantization/README.md)
 - [寄稿](CONTRIBUTING.md)
 - [セキュリティポリシー](SECURITY.md)
 - [Apache-2.0ライセンス](LICENSE)

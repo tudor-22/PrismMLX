@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>מנוע מסקנות MLX בעל תפוקה גבוהה.</strong><br>
+  <strong>מנוע הסקה MLX בעל תפוקה גבוהה.</strong><br>
   מכוון בדיוק עבור Apple silicon.
 </p>
 
@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <strong>נבדק על MacBook Neo · Apple A18 Pro · 8 GiB זיכרון מאוחד</strong><br>
-  פיתוח M5 Ultra מגיע בקרוב.
+  <strong>נבדק על MacBook Neo · Apple A18 Pro · זיכרון מאוחד של 8 GiB</strong><br>
+  בקרוב הפיתוח של M5 Ultra.
 </p>
 
 <p align="center">
@@ -58,29 +58,29 @@
   <b>עברית</b>
 </p>
 
-PrismMLX הוא מנוע מסקנות MLX עבור דגמי טקסט מקומיים נתמכים. זה משלב
+PrismMLX הוא MLX מנוע הסקה עבור דגמי טקסט מקומיים נתמכים. זה משלב
 פענוח יעד רגיל עם ספקולציות חיפוש מודעות לעומס עבודה, אופציונלי DFlash
-ספקולציות ואימות יעד מדויק. זה גם מספק OpenAI תואם
-שרת השלמה עם פקודת `prism-mlx serve` ממוקדת.
+ספקולציות ואימות יעד מדויק. הוא מספק גם תואם OpenAI
+שרת צ'אט והשלמה עם פקודת `prism-mlx serve` ממוקדת.
 
 ## דגשים
 
 ### תפוקת פענוח מקסימלית מוקלטת
 
-| מנוע | מקסימום נרשם | זירוז PrismMLX |
+| מנוע | מקסימום נרשם | PrismMLX האצה |
 |---|---:|---:|
 | **PrismMLX** | **199.43 tokens/s** | **1.00×** |
 | oMLX | 48.36 tokens/s | 4.12× |
 | Ollama | 26.88 tokens/s | 7.42× |
 
 נמדד במהלך ריצת 10 המשימות בעולם האמיתי ב-12 בדצמבר 2026 משעה 23:34:23
-עד 23:42:46 GMT על 8 GiB Apple A18 Pro.
+עד 23:42:46 GMT ב-8 GiB Apple A18 Pro.
 
 ### זמן ריצה
 
 - אימות אסימון יעד מדויק בכל מקום שבו ספקולציות מופעלות.
-- חבילות דגמי MLX בגרסה עם סכומי ביקורת, פריסות טנזור וכינויים.
-- נקודות קצה תואמות OpenAI `/v1/completions` ו-`/v1/models`.
+- חבילות מודל MLX בגרסה עם סכומי ביקורת, פריסות טנזורים וכינויים.
+- OpenAI- נקודות קצה תואמות לצ'אט, השלמה ורשימת דגמים.
 
 <a id="install"></a>
 ## התקן
@@ -94,9 +94,9 @@ PrismMLX הוא מנוע מסקנות MLX עבור דגמי טקסט מקומי�
 curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
 ```
 
-המתקין יוצר `~/.prismmlx`, מקשר את `prism-mlx` לתוך `~/.local/bin`, ו
+המתקין יוצר את `~/.prismmlx`, מקשר `prism-mlx` אל `~/.local/bin` ו
 מוסיף את הספרייה הזו לקובץ ההפעלה של המעטפת שלך. פתח מסוף חדש והשתמש ב-
-פקודת `prism-mlx`.
+הפקודה `prism-mlx`.
 
 ### התקנת פיתוח ידני
 
@@ -107,7 +107,7 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-PrismMLX דורש כעת macOS ב-Apple silicon ו-Python 3.12.
+PrismMLX כרגע דורש macOS ב-Apple silicon ו-Python 3.12.
 
 <a id="quick-start"></a>
 ## התחלה מהירה
@@ -136,13 +136,35 @@ prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
 ההפעלה מדווחת על התקדמות עם השלמת כל שלב:
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
+
+טעינת הדגם כוללת סרגל התקדמות במסוף:
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+בזמן ההגשה, PrismMLX מדווח על מצב בקשה פעיל ומנוע נמדד
+תפוקה כל 10 שניות:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+הגדר את `PRISMMLX_LOG_INTERVAL` כדי לשנות את המרווח בשניות.
 
 השרת הנוכחי מריץ עובד אחד ורצף אחד בכל פעם:
 `--max-num-seqs 1`. ממשק ההגשה שלו ממוקד וחושף בכוונה
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-צור השלמה חמדנית:
+צור השלמת צ'אט לפי הוראות:
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+לסטרימינג, הגדר את `"stream": true` וצרוך את האירועים שנשלחו מהשרת. ה
+הזרם מסתיים ב-`data: [DONE]` וסוגר את החיבור:
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-אותה נקודת קצה עובדת עם לקוח תואם OpenAI:
+אותה נקודת קצה של צ'אט עובדת עם לקוח תואם OpenAI:
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions` נשאר זמין להמשך טקסט גולמי. השתמש
+`/v1/chat/completions` לשאלות ומשימות בעקבות הוראות.
 
 בדיקות תקינות אינן דורשות אימות:
 
@@ -205,21 +256,21 @@ curl http://127.0.0.1:8000/health
 
 | דגל | מטרה |
 |---|---|
-| `model` | ספריית MLX מקומית או מזהה מאגר Hugging Face |
+| `model` | ספרייה מקומית MLX או מזהה מאגר Hugging Face |
 | `--revision` | Hugging Face סניף, תג או התחייבות |
 | `--host`, `--port` | קישור כתובת ויציאת HTTP |
-| `--api-key` | אימות נושא או `x-api-key` עבור מסלולי `/v1` |
+| `--api-key` | אימות נושא או `x-api-key` עבור `/v1` מסלולים |
 | `--served-model-name` | מזהה דגם שהוחזר על ידי `/v1/models` |
 | `--max-model-len` | מגבלת הקשר, מוגבלת על ידי תצורת נקודת הבידוק |
 | `--max-num-seqs` | בקש במקביל; מוגבל כרגע ל-`1` |
-| `--draft-model` | ספריית המנסחים LFM3 DFlash |
-| `--no-speculation` | השבת חיפוש והשערות DFlash |
+| `--draft-model` | LFM3 ספריית המנסחים DFlash |
+| `--no-speculation` | השבת חיפוש וDFlash ספקולציות |
 | `--prefill-chunk` | אסימוני הנחיה מעובדים לכל נתח מילוי מראש |
 | `--pipeline` / `--no-pipeline` | הפעל או השבת צינור מארח עם אסימון אחד |
-| `--compile-conv` | הידור בלוקים של קונבולוציית LFM3 |
+| `--compile-conv` | קומפלור LFM3 בלוקים של קונבולציה |
 | `--optimized-attention` | הקרנות קשב קצרות נתמכות בפתיל |
-| `--upstream-long` | השתמש בדור במעלה הזרם עבור הנחיות ארוכות של LFM3 |
-| `--table-rope` / `--no-table-rope` | מטמון פוזיציות סיבוביות נפוצות LFM3 |
+| `--upstream-long` | השתמש ביצירת במעלה הזרם עבור הנחיות ארוכות LFM3 |
+| `--table-rope` / `--no-table-rope` | מטמון מיקומים סיבוביים נפוצים LFM3 |
 | `--wire-weights` / `--no-wire-weights` | שמור על משקולות תושב מחווט |
 | `--stream-interval` | אסימונים מקובצים לכל נתח מוזרם |
 
@@ -242,13 +293,13 @@ curl http://127.0.0.1:8000/health
 | משפחת דוגמניות | יצירת טקסט | ספקולציות חיפוש | עצבי DFlash | אימות מיוחד |
 |---|---:|---:|---:|---:|
 | LFM3 MLX טקסט | כן | כן | כן | LFM3 קונבולציה ונתיבים סיבוביים |
-| LFM3 Omni | נתיב טקסט | לא בנצ'מרק | לא | רכיבי טקסט מוזכים |
+| LFM3 אומני | נתיב טקסט | לא בנצ'מרק | לא | רכיבי טקסט מוזכים |
 | טקסט צפוף Qwen3.5 | כן | לא חוטי | לא | מאמת MTP מדויק מסתגל |
 | Qwen4 צפוף / MoE text | כן | לא | לא | פענוח יעד גנרי |
 | טקסט Gemma4 | כן | לא | לא | נתיב ייצור במעלה הזרם |
 
-תמיכת הדגם עדיין תלויה במתאמי `mlx-vlm` המותקנים וב-
-פריסת הטנזור של המחסום. PrismMLX מאמת חבילות עם גרסאות משלה לפני כן
+תמיכת הדגמים עדיין תלויה במתאמי `mlx-vlm` המותקנים וב-
+פריסת הטנזור של המחסום. PrismMLX מאמת חבילות עם גרסאות משלו לפני כן
 טוען אותם:
 
 ```sh
@@ -266,14 +317,14 @@ BUNDLE="/path/to/versioned-bundle"
 
 ### פענוח תפוקה
 
-| מנוע | קצב פענוח מרבי מוקלט | זירוז PrismMLX |
+| מנוע | קצב פענוח מרבי מוקלט | PrismMLX האצה |
 |---|---:|---:|
 | **PrismMLX** | **199.43 tokens/s** | **1.00×** |
 | oMLX | 48.36 tokens/s | 4.12× |
 | Ollama | 26.88 tokens/s | 7.42× |
 
 המדד מודד קצב פענוח, לא נכונות התשובה. PrismMLX ו-oMLX
-השתמש באותו חבילת LFM3 MLX-Q4 של 0.973 GB. Ollama משתמש ב-1.68 GB NVFP4 LFM3
+השתמש באותה חבילה של 0.973 GB LFM3 MLX-Q4. Ollama משתמש ב-NVFP4 בנפח 1.68 GB LFM3
 חבילה, כך שזו השוואה של אותו דגם-משפחה ולא זהה בתים
 קוונטיזציה. בקשות ותפוקות מלאות נמצאות
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl).
@@ -281,13 +332,13 @@ BUNDLE="/path/to/versioned-bundle"
 <a id="design"></a>
 ## עיצוב
 
-PrismMLX מנתב כל בקשה במקום להחיל מצב פענוח אחד ברחבי העולם:
+PrismMLX מנתב כל בקשה במקום להחיל מצב פענוח אחד באופן גלובלי:
 
 1. טען ואמת את חבילת הדגמים המקומית.
 2. החל אישורי היתוך וקומפילציה נתמכים.
-3. מלא את ההנחיה מראש ובחר במיקוד בלבד, חיפוש או פענוח DFlash.
+3. מלא מראש את ההודעה ובחר במיקוד בלבד, חיפוש או פענוח DFlash.
 4. אמת אסימונים ספקולטיביים עם מודל היעד.
-5. הזרם אסימונים מחויבים דרך הממשק התואם OpenAI.
+5. הזרם אסימונים מחויבים דרך הממשק התואם ל-OpenAI.
 
 זמן הריצה הנוכחי הוא בקשה יחידה בכוונה: אצווה רציפה,
 תזמון ריבוי לקוחות ושימוש חוזר מתמשך בקידומת מטמון אינם מיושמים.
@@ -299,7 +350,7 @@ PrismMLX מנתב כל בקשה במקום להחיל מצב פענוח אחד �
 
 - [ארכיטקטורה](ARCHITECTURE.md)
 - [מתודולוגיית ביצועים](PERFORMANCE.md)
-- [חבילת Benchmark ותוצאות גולמיות](benchmarks/README.md)
+- [חבילת בנצ'מרק ותוצאות גולמיות](benchmarks/README.md)
 - [קוונטיזציה ואימות חבילה](quantization/README.md)
 - [תורם](CONTRIBUTING.md)
 - [מדיניות אבטחה](SECURITY.md)

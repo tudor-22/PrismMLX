@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>높은 처리량의 MLX 추론 엔진.</strong><br>
+  <strong>높은 처리량 MLX 추론 엔진.</strong><br>
   Apple silicon에 맞게 정밀 조정되었습니다.
 </p>
 
@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <strong>MacBook Neo · Apple A18 Pro · 8GiB 통합 메모리에서 테스트되었습니다.</strong><br>
+  <strong>MacBook Neo · Apple A18 Pro · 8 GiB 통합 메모리에서 테스트되었습니다.</strong><br>
   M5 Ultra 개발이 곧 시작됩니다.
 </p>
 
@@ -58,10 +58,10 @@
   <a href="README.he.md">עברית</a>
 </p>
 
-PrismMLX는 지원되는 로컬 텍스트 모델을 위한 MLX 추론 엔진입니다. 그것은 결합한다
-워크로드 인식 조회 추측을 통한 일반 대상 디코딩, 옵션 DFlash
-추측과 정확한 목표 검증. 또한 OpenAI 호환 기능도 제공합니다.
-집중된 `prism-mlx serve` 명령을 사용하는 완료 서버입니다.
+PrismMLX은 지원되는 로컬 텍스트 모델을 위한 MLX 추론 엔진입니다. 그것은 결합한다
+워크로드 인식 조회 추측을 사용한 일반 대상 디코딩, 옵션 DFlash
+추측과 정확한 목표 검증. 또한 OpenAI 호환 기능을 제공합니다.
+집중된 `prism-mlx serve` 명령을 사용하는 채팅 및 완료 서버입니다.
 
 ## 하이라이트
 
@@ -79,8 +79,8 @@ PrismMLX는 지원되는 로컬 텍스트 모델을 위한 MLX 추론 엔진입�
 ### 런타임
 
 - 추측이 활성화된 곳마다 정확한 대상 토큰 검증.
-- 체크섬, 텐서 레이아웃 및 별칭이 포함된 버전의 MLX 모델 번들입니다.
-- OpenAI 호환 `/v1/completions` 및 `/v1/models` 엔드포인트.
+- 체크섬, 텐서 레이아웃 및 별칭이 포함된 버전 MLX 모델 번들입니다.
+- OpenAI 호환 채팅, 완성 및 모델 목록 엔드포인트.
 
 <a id="install"></a>
 ## 설치
@@ -94,7 +94,7 @@ PrismMLX 추론 엔진, Python 3.12 및 해당 런타임을 설치합니다.
 curl -fsSL https://raw.githubusercontent.com/tudor-22/PrismMLX/main/install.sh | sh
 ```
 
-설치 프로그램은 `~/.prismmlx`를 생성하고 `prism-mlx`를 `~/.local/bin`에 연결합니다.
+설치 프로그램은 `~/.prismmlx`을 생성하고 `prism-mlx`를 `~/.local/bin`에 연결합니다.
 해당 디렉토리를 쉘 시작 파일에 추가합니다. 새 터미널을 열고 다음을 사용하십시오.
 `prism-mlx` 명령.
 
@@ -107,12 +107,12 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-PrismMLX는 현재 Apple silicon 및 Python 3.12에 macOS가 필요합니다.
+PrismMLX에는 현재 Apple silicon 및 Python 3.12에 macOS가 필요합니다.
 
 <a id="quick-start"></a>
 ## 빠른 시작
 
-Hugging Face 또는 로컬에서 호환 가능한 LFM3 MLX 체크포인트를 제공합니다.
+Hugging Face 또는 로컬에서 호환 가능한 LFM3 MLX 체크포인트 제공
 디렉토리. 이 예에서는 프로젝트 중에 사용된 게시된 체크포인트를 고정합니다.
 품질 평가:
 
@@ -130,22 +130,44 @@ prism-mlx serve mlx-community/LFM3-1.7B-OptiQ-4bit \
   --api-key local
 ```
 
-호환 가능한 DFlash 드래프터는 다음을 통해 활성화할 수 있습니다.
+호환 가능한 DFlash 초안 작성 도구는 다음을 사용하여 활성화할 수 있습니다.
 `--draft-model /path/to/compatible-drafter`.
 
 시작은 각 단계가 완료될 때 진행 상황을 보고합니다.
 
 ```text
-INFO Initializing PrismMLX engine for mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e45972a9343db2ab5534b257b2d6fb3edd46
-INFO Loading checkpoint and validating model configuration
-INFO Model ready: prism-mlx/lfm3
-INFO Optimizations: 24 fused layers, 13 compiled convolution layers
-INFO Starting PrismMLX API server on http://127.0.0.1:8000
-INFO Application startup complete
+INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
+INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
+INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "mlx-community/LFM3-1.7B-OptiQ-4bit", "port": 8000, ...}
+INFO 12-13 11:51:43 [hub.py] Resolved model: mlx-community/LFM3-1.7B-OptiQ-4bit@82d0e459...
+INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (1 shards, 1.25 GiB)
+INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=262144, layers=24, hidden_size=2048
+INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.38 seconds
+INFO 12-13 11:51:44 [memory.py] Model memory: 1.25 GiB resident, 1.31 GiB MLX peak
+INFO 12-13 11:51:44 [engine.py] Optimization: 22 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
+INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
+INFO 12-13 11:51:44 [server.py] Application startup complete
+INFO 12-13 11:51:44 [server.py] Running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
+모델 로딩에는 터미널 내 진행률 표시줄이 포함됩니다.
+
+```text
+Loading PrismMLX: 100%|████████████████████████| ready
+```
+
+서비스를 제공하는 동안 PrismMLX은 활성 요청 상태 및 측정된 엔진을 보고합니다.
+10초마다 처리량:
+
+```text
+INFO 12-13 11:52:01 [loggers.py] Engine 000: Avg prompt throughput: 12.4 tokens/s, Avg generation throughput: 38.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Context: 80/262144 tokens, Output budget: 128, MLX memory: 1.26 GiB (peak 1.31 GiB)
+```
+
+간격을 초 단위로 변경하려면 `PRISMMLX_LOG_INTERVAL`을 설정하십시오.
+
 현재 서버는 한 번에 하나의 워커와 하나의 시퀀스를 실행합니다.
-`--max-num-seqs 1`. 제공 인터페이스는 의도적으로 초점을 맞추고 노출됩니다.
+`--max-num-seqs 1`. 제공 인터페이스는 의도적으로 초점을 맞추고 노출합니다.
 PrismMLX 런타임에 의해 구현된 옵션만 해당됩니다.
 
 <a id="use-the-api"></a>
@@ -158,22 +180,43 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer local"
 ```
 
-탐욕스러운 완성을 만듭니다:
+지침에 따라 채팅 완료를 만듭니다.
 
 ```sh
-curl http://127.0.0.1:8000/v1/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer local" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "prism-mlx/lfm3",
-    "prompt": "Write a concise release note for a security fix.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write a short product update."
+      }
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": false
+  }'
+```
+
+스트리밍의 경우 `"stream": true`을 설정하고 서버에서 보낸 이벤트를 사용합니다. 는
+스트림은 `data: [DONE]`로 끝나고 연결을 닫습니다.
+
+```sh
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "prism-mlx/lfm3",
+    "messages": [{"role": "user", "content": "Explain Python decorators."}],
     "max_tokens": 128,
     "temperature": 0,
     "stream": true
   }'
 ```
 
-동일한 엔드포인트가 OpenAI 호환 클라이언트에서 작동합니다.
+동일한 채팅 엔드포인트가 OpenAI 호환 클라이언트에서 작동합니다.
 
 ```python
 from openai import OpenAI
@@ -183,14 +226,22 @@ client = OpenAI(
     api_key="local",
 )
 
-result = client.completions.create(
+result = client.chat.completions.create(
     model="prism-mlx/lfm3",
-    prompt="Summarize these meeting notes into decisions and action items.",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize these meeting notes into decisions and action items.",
+        }
+    ],
     max_tokens=128,
     temperature=0,
 )
-print(result.choices[0].text)
+print(result.choices[0].message.content)
 ```
+
+`/v1/completions`은 원시 텍스트 연속에 계속 사용할 수 있습니다. 사용
+질문 및 지침에 따른 작업은 `/v1/chat/completions`입니다.
 
 상태 확인에는 인증이 필요하지 않습니다.
 
@@ -206,13 +257,13 @@ curl http://127.0.0.1:8000/health
 | 플래그 | 목적 |
 |---|---|
 | `model` | 로컬 MLX 디렉터리 또는 Hugging Face 저장소 ID |
-| `--revision` | Hugging Face 브랜치, 태그 또는 커밋 |
+| `--revision` | Hugging Face 분기, 태그 또는 커밋 |
 | `--host`, `--port` | 바인딩 주소 및 HTTP 포트 |
 | `--api-key` | `/v1` 경로에 대한 베어러 또는 `x-api-key` 인증 |
 | `--served-model-name` | `/v1/models`에서 반환된 모델 식별자 |
 | `--max-model-len` | 체크포인트 구성으로 제한되는 컨텍스트 제한 |
 | `--max-num-seqs` | 동시성을 요청합니다. 현재 `1`로 제한됨 |
-| `--draft-model` | LFM3 DFlash 초안 디렉토리 |
+| `--draft-model` | LFM3 DFlash 제도자 디렉토리 |
 | `--no-speculation` | 조회 및 DFlash 추측 비활성화 |
 | `--prefill-chunk` | 미리 채우기 청크별로 처리되는 프롬프트 토큰 |
 | `--pipeline` / `--no-pipeline` | 단일 토큰 호스트 파이프라인 활성화 또는 비활성화 |
@@ -247,8 +298,8 @@ CLI는 원시 생성도 공개합니다.
 | Qwen4 밀도/MoE 텍스트 | 예 | 아니요 | 아니요 | 일반 대상 디코딩 |
 | Gemma4 텍스트 | 예 | 아니요 | 아니요 | 업스트림 생성 경로 |
 
-모델 지원은 여전히 설치된 `mlx-vlm` 어댑터와
-체크포인트의 텐서 레이아웃. PrismMLX는 이전에 자체 버전의 번들을 검증합니다.
+모델 지원은 설치된 `mlx-vlm` 어댑터와
+체크포인트의 텐서 레이아웃. PrismMLX은 이전에 자체 버전의 번들을 검증합니다.
 로드 중:
 
 ```sh
@@ -281,7 +332,7 @@ BUNDLE="/path/to/versioned-bundle"
 <a id="design"></a>
 ## 디자인
 
-PrismMLX는 하나의 디코딩 모드를 전체적으로 적용하는 대신 각 요청을 라우팅합니다.
+PrismMLX은 하나의 디코딩 모드를 전체적으로 적용하는 대신 각 요청을 라우팅합니다.
 
 1. 로컬 모델 번들을 로드하고 검증합니다.
 2. 지원되는 융합 및 컴파일 패스를 적용합니다.
@@ -301,7 +352,7 @@ PrismMLX는 하나의 디코딩 모드를 전체적으로 적용하는 대신 �
 - [성능 방법론](PERFORMANCE.md)
 - [벤치마크 제품군 및 원시 결과](benchmarks/README.md)
 - [양자화 및 번들 검증](quantization/README.md)
-- [기여](CONTRIBUTING.md)
+- [기여중](CONTRIBUTING.md)
 - [보안정책](SECURITY.md)
 - [Apache-2.0 라이선스](LICENSE)
 
