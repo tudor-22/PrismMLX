@@ -1,0 +1,12 @@
+{"prompt": "A red apple is", "backend": "mtplx", "seconds": 5.002533040998969, "tokens": 8, "token_sha256": "f4f24cfa51179ea9d3f6d69ebc1f5ad90d000ff462dd74484e513fb73f868728"}
+{"prompt": "To write a binary search in Python, begin with", "backend": "mtplx", "seconds": 14.069293125001423, "tokens": 96, "token_sha256": "ee7919074200bc3197aa6d15dc67b120511d71709fd27d7c7deebe587ddfebf3"}
+{"prompt": "A litre of water weighs approximately", "backend": "mtplx", "seconds": 21.514070707999053, "tokens": 96, "token_sha256": "d494b1cd4e432a3bc195733686738680c5b9df720e3defc9a276d169630751ac"}
+{"prompt": "A red apple is", "backend": "ours", "seconds": 1.177482000006421, "tokens": 8, "token_sha256": "f4f24cfa51179ea9d3f6d69ebc1f5ad90d000ff462dd74484e513fb73f868728"}
+{"prompt": "To write a binary search in Python, begin with", "backend": "ours", "seconds": 11.641078708998975, "tokens": 96, "token_sha256": "83ea34b9dd6033dbfa78f679c0d8e880f6d6af79175c2ceaab6b46fedf535565"}
+{"prompt": "A litre of water weighs approximately", "backend": "ours", "seconds": 13.364542792005523, "tokens": 96, "token_sha256": "14887c83c1265ff804951d69d5662677f1a553955b94d260cc966bf1611fe28a"}
+{"prompt": "A red apple is", "backend": "ours", "seconds": 3.1210652500012657, "tokens": 8, "token_sha256": "f4f24cfa51179ea9d3f6d69ebc1f5ad90d000ff462dd74484e513fb73f868728"}
+{"prompt": "To write a binary search in Python, begin with", "backend": "ours", "seconds": 11.155853624994052, "tokens": 96, "token_sha256": "83ea34b9dd6033dbfa78f679c0d8e880f6d6af79175c2ceaab6b46fedf535565"}
+{"prompt": "A litre of water weighs approximately", "backend": "ours", "seconds": 6.09956254199642, "tokens": 96, "token_sha256": "14887c83c1265ff804951d69d5662677f1a553955b94d260cc966bf1611fe28a"}
+{"prompt": "A red apple is", "backend": "mtplx", "seconds": 0.998331374998088, "tokens": 8, "token_sha256": "f4f24cfa51179ea9d3f6d69ebc1f5ad90d000ff462dd74484e513fb73f868728"}
+{"prompt": "To write a binary search in Python, begin with", "backend": "mtplx", "seconds": 9.871058290998917, "tokens": 96, "token_sha256": "ee7919074200bc3197aa6d15dc67b120511d71709fd27d7c7deebe587ddfebf3"}
+{"prompt": "A litre of water weighs approximately", "backend": "mtplx", "seconds": 11.258318125001097, "tokens": 96, "token_sha256": "d494b1cd4e432a3bc195733686738680c5b9df720e3defc9a276d169630751ac"}

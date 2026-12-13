@@ -1,0 +1,6 @@
+To verify a file transfer, compute a checksum at each end and compare the two values.
+A binary search repeatedly halves the interval containing the requested item.
+The museum opens on Wednesday and closes on public holidays.
+Para preparar la sopa, primero corta las verduras en trozos pequeños.
+Les abeilles transportent le pollen entre les fleurs pendant leur recherche de nectar.
+In a database transaction, atomicity means that either every change commits or the entire operation rolls back.

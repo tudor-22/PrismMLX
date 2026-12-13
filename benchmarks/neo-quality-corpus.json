@@ -1,0 +1,434 @@
+[
+  {
+    "sample": "calibration",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "train_sft",
+    "row": 16,
+    "sha256": "9897b8d8af4e89fcb5a075542a46725c2f214a8557ac3683bc92e8f305f0e471"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "train_sft",
+    "row": 17,
+    "sha256": "88e03d7e67f2c1b872c7464c956eb6f516f1108b9ef9bfbe9797f51a055c6707"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "train_sft",
+    "row": 18,
+    "sha256": "dfdbf5cd967a0bc0325da3bfa8c655568507759dfb3477daace7b172e6a28a3a"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "train_sft",
+    "row": 19,
+    "sha256": "9071c6934a04838b6992377b211395c592cf559983b51aa858ce6ed34031b730"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "train_sft",
+    "row": 20,
+    "sha256": "a5f89ed740b76673aedbc72cb38fc1be6848cc6cef5308e1d39376712cfed852"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "train_sft",
+    "row": 21,
+    "sha256": "a988ddafbc2e978f215fed1c99b35d089f9282ecf1a1e1c32f4bdf265654ea0d"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "train_sft",
+    "row": 22,
+    "sha256": "0cb257dd6f9d8d036f527c7a34620a82ad3178cd06e556236437e527674eb642"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "train_sft",
+    "row": 23,
+    "sha256": "ad33d60ca5f2093f04b06575d2f4277ace816049c9fd044d09e5e0ddbe9727c6"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "train",
+    "row": 16,
+    "sha256": "17650ed70cb52c1d25f4fbd27e3ac0efceac4ad750b01c38fd3056acd26c706b"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "train",
+    "row": 17,
+    "sha256": "e99689cbdb33f29b9f3a7648e45203485123c6b07cbec1ab567e4b744abefcb7"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "train",
+    "row": 18,
+    "sha256": "791a584ff5bb3b2f495a137300afce5a1f403a76d48ad7892b0ea8f62cb727b9"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "train",
+    "row": 19,
+    "sha256": "7fbb86ba7d2d80a196eb3c5b88a14fe9b443fc02e0d5ddbb9fd05a710dad6dd1"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "train",
+    "row": 20,
+    "sha256": "9e98fa0fe7a31c1218d7625fd0f28762aa9efc1110358468825e98b42a08c666"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "train",
+    "row": 21,
+    "sha256": "4edcc7834da626c5fef8e0acabb22f6c1086b04cbcbd36bb0e4056614febf32f"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "train",
+    "row": 22,
+    "sha256": "afee3211fbed3170914b8ba9b2671b83facc6468c1bdfee887cdce53a1cab6b6"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "train",
+    "row": 23,
+    "sha256": "742c6ad1306dc4c10e4e264c246e3bd59faace2334a93557169dafd976014dcd"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "train",
+    "row": 16,
+    "sha256": "0892e86eacb0b0c9619d12506fa4791e02e4654f718451da990a5b4c2901ea52"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "train",
+    "row": 17,
+    "sha256": "3c740a725da88276663d7f5da72628b4d2da82e21979de0e4810dc5e8bef0d9d"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "train",
+    "row": 18,
+    "sha256": "81f59dbbf29448d04588035969305ee1dfd10b32c7bb52eb310127ef5f3652c3"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "train",
+    "row": 19,
+    "sha256": "2a8c74638541532fab02f7981e6c8a8bd161aecc90400977f0dc8fd931b53a48"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "train",
+    "row": 20,
+    "sha256": "d120aef34842b8b1e6d468f0cbf1ece8d932ca525d4d79f7b5ece96767294a17"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "train",
+    "row": 21,
+    "sha256": "0fae12dd914237454251f6ef6f4ab85f5d477d05274714aee07127fbeddcab8d"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "train",
+    "row": 22,
+    "sha256": "7f5f27caed0b9703bd596c1ade3096b55921c5d7e690910ba6e174c33bc59153"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "train",
+    "row": 23,
+    "sha256": "623620efc8b02344fe7eb1d116052f3282f38ed2c6faa89125ac3158ce127897"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "train",
+    "row": 16,
+    "sha256": "a8ebc8d5e281d278d3d5d02aa268dc46c1ab3a8c3e1718213aba7ea230a51442"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "train",
+    "row": 17,
+    "sha256": "4fc8a74ee196c917427696cb44c2d0ae232c6db17cdf6b889397d694e69a8051"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "train",
+    "row": 18,
+    "sha256": "17781880a64db70fb313012eaf74b5b710076c179af8f8fea9b5896c073dc50d"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "train",
+    "row": 19,
+    "sha256": "c5cca652e07aa40e2bd244195240a366f9d80adcc6cd151c83aaecade1a9e19e"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "train",
+    "row": 20,
+    "sha256": "52d5a480d017f33ca631f757487b7421662dfb9f42a549a40fe524f7952ec5f5"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "train",
+    "row": 21,
+    "sha256": "20c99f25b6228e355a23339db80491f41f0d8582bff52c78da081111041a28fe"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "train",
+    "row": 22,
+    "sha256": "2b867d3cb94641996f9f11d9bc2ef3f0dc427b00c9d4690785a4528c6ed5e9e6"
+  },
+  {
+    "sample": "calibration",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "train",
+    "row": 23,
+    "sha256": "e4ed43f9f76ad32c91f6cf498c6dce503d47e6c37c053ba2f8f2b7b18bb326db"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "test_sft",
+    "row": 16,
+    "sha256": "290d6d8866a31913ae3b2ef10fb5632943d693efb32a41d975feada12ef370be"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "test_sft",
+    "row": 17,
+    "sha256": "54ed1f2d5323b2813b625fc577859e01416925933ccfeba8e9e60ea5121ffc2e"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "test_sft",
+    "row": 18,
+    "sha256": "bcd31b493ee919a40b3d4d058af2eb581f21ea99e389e4a6f5e2f490f9d3d051"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "config": "default",
+    "split": "test_sft",
+    "row": 19,
+    "sha256": "2928926b54dcf79871da92dd67367e1d14d4674bc7c185c01f329a552abbcbef"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "test",
+    "row": 16,
+    "sha256": "4d0292b50825d1ae309c3bc2e7733dc16f0bc4abc5556663ab105249b602d7aa"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "test",
+    "row": 17,
+    "sha256": "555e98e2966747a8be75722e23d3c38787c3845925bca112acda4847e085575f"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "test",
+    "row": 18,
+    "sha256": "d7b7bdb2d2d40ff263b69358c16b7971893ac9d98c2697530cec109539dd47b5"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "test",
+    "row": 19,
+    "sha256": "35d8dc1c6f73bd4b97601085b9e08c637e67b22bc022b3453af2acb801e984f4"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "test",
+    "row": 16,
+    "sha256": "a07a925a0d74a29e710baa45d620a1c989f4a55f1f283fb31e96e8684509e971"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "test",
+    "row": 17,
+    "sha256": "a1081e3d35aba5e970b3e078097c37779e370de5b1f142d035120b45e6db4503"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "test",
+    "row": 18,
+    "sha256": "a3e9d7f83ddb73da9fba90d2b7a371623b0dace807a039f5eb1279f883b87d79"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "config": "sanitized",
+    "split": "test",
+    "row": 19,
+    "sha256": "faa37307d230d866ded07a57f55bc39c48672715b9ca0ed5cc451e59a34d8f53"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "test",
+    "row": 16,
+    "sha256": "0a8b2bb750bffbe1e4435ff5dca5c5266bac5a927bd9e27c70e0240307609713"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "test",
+    "row": 17,
+    "sha256": "3eb4d6c0bd9bf7ee4acc44123adac1e0077835fb11fd7cfc28505466c6df4e2e"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "test",
+    "row": 18,
+    "sha256": "68f0e92c61a3dd60d460437397c5983c0600ad0fecd3a0333d7ff16990b40f04"
+  },
+  {
+    "sample": "evaluation",
+    "dataset": "CohereLabs/aya_dataset",
+    "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+    "config": "default",
+    "split": "test",
+    "row": 19,
+    "sha256": "8941a79483853babcfdb880b9f1c80b580f27368041c028b9d95e20d84e9f1e3"
+  }
+]

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prismmlx"
+version = "0.1.0"
+description = "Local MLX inference and speculative decoding for Apple silicon"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "mlx==0.32.5",
+  "mlx-metal==0.32.5; sys_platform == 'darwin'",
+  "mlx-vlm==0.8.4",
+  "huggingface-hub==2.7.0",
+  "numpy",
+  "safetensors",
+  "tokenizers==0.23.3",
+  "transformers==5.27.0",
+]
+
+[project.scripts]
+prism-mlx = "mlx_engine.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mlx_engine*"]

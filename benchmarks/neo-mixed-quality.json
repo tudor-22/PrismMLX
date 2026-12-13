@@ -1,0 +1,1 @@
+{"teacher": "f382538cba9c99c6706a608e91c567c7b530b751", "student": "lfm3-mixed-smoke", "tokens": 90, "kl_nats_per_token": 0.7846979275180866, "top1_agreement": 0.5333333333333333, "teacher_ppl": 56.39096851354558, "student_ppl": 75.93501723590838}
