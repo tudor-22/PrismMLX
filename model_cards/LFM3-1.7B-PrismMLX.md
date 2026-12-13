@@ -15,6 +15,16 @@ tags:
   - affine-quantization
 ---
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+            srcset="assets/brand/PrismMLX-wordmark-white-transparent.png">
+    <img alt="PrismMLX"
+         src="assets/brand/PrismMLX-wordmark-black-transparent.png"
+         width="560">
+  </picture>
+</p>
+
 # LFM3-1.7B-PrismMLX
 
 MLX-native 4-bit checkpoint of
