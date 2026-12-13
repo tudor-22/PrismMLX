@@ -72,6 +72,12 @@ printf '\n==> Installing PrismMLX inference engine\n'
 if [ -n "${PRISMMLX_SOURCE_DIR:-}" ]; then
     SOURCE_DIR="$PRISMMLX_SOURCE_DIR"
 elif [ -d "$INSTALL_DIR/.git" ]; then
+    if [ -n "$(git -C "$INSTALL_DIR" status --porcelain)" ]; then
+        backup_name="prismmlx-installer-$(date -u +%Y%m%dT%H%M%SZ)"
+        printf 'Backing up local checkout changes as Git stash: %s\n' "$backup_name"
+        git -C "$INSTALL_DIR" stash push --include-untracked -m "$backup_name"
+        printf 'Recover the backup with: git -C "%s" stash list\n' "$INSTALL_DIR"
+    fi
     git -C "$INSTALL_DIR" pull --ff-only
     SOURCE_DIR="$INSTALL_DIR"
 else
