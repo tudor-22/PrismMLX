@@ -1,7 +1,6 @@
 """Local serving entry point for PrismMLX."""
 import argparse
 import os
-from pathlib import Path
 
 from mlx_engine.completion_endpoint import serve
 from mlx_engine.hub import resolve_model
@@ -20,8 +19,12 @@ def main(argv=None):
     parser.add_argument("--served-model-name")
     parser.add_argument("--max-model-len", type=int)
     parser.add_argument("--max-num-seqs", type=int, default=1)
-    parser.add_argument("--draft-model", type=Path,
-                        help="LFM3 DFlash drafter directory")
+    parser.add_argument(
+        "--draft-model",
+        help="local LFM3 DFlash drafter directory or Hugging Face repository ID")
+    parser.add_argument(
+        "--draft-revision",
+        help="Hugging Face branch, tag or commit for --draft-model")
     parser.add_argument("--no-speculation", action="store_true")
     parser.add_argument("--prefill-chunk", type=int, default=256)
     parser.add_argument("--pipeline", action=argparse.BooleanOptionalAction,
@@ -43,13 +46,24 @@ def main(argv=None):
         parser.error("prefill chunk and stream interval must be positive")
     if args.host not in {"127.0.0.1", "localhost", "::1"} and not args.api_key:
         parser.error("--api-key is required for non-loopback binding")
+    if args.draft_revision and (args.no_speculation or not args.draft_model):
+        parser.error("--draft-revision requires --draft-model and speculation")
     try:
         model_path = resolve_model(args.model, args.revision)
     except ValueError as error:
         parser.error(str(error))
     model_label = (f"{args.model}@{args.revision}"
                    if args.revision is not None else args.model)
-    draft = None if args.no_speculation else args.draft_model
+    draft = None
+    draft_label = None
+    if not args.no_speculation and args.draft_model:
+        try:
+            draft = resolve_model(args.draft_model, args.draft_revision)
+        except ValueError as error:
+            message = str(error).replace("--revision", "--draft-revision")
+            parser.error(message)
+        draft_label = (f"{args.draft_model}@{args.draft_revision}"
+                       if args.draft_revision is not None else args.draft_model)
     launch_args = {
         "model": args.model,
         "revision": args.revision,
@@ -58,7 +72,8 @@ def main(argv=None):
         "served_model_name": args.served_model_name,
         "max_model_len": args.max_model_len,
         "max_num_seqs": args.max_num_seqs,
-        "draft_model": str(draft) if draft is not None else None,
+        "draft_model": draft_label,
+        "draft_revision": args.draft_revision,
         "compile_conv": args.compile_conv,
         "optimized_attention": args.optimized_attention,
         "table_rope": args.table_rope,
@@ -88,6 +103,7 @@ def main(argv=None):
         max_model_len=args.max_model_len,
         model_label=model_label,
         launch_args=launch_args,
+        drafter_label=draft_label,
         web_ui=not args.no_webui,
     )
 

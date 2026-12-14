@@ -124,6 +124,8 @@ the performance measurements below:
 ```sh
 prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
   --host 127.0.0.1 \
   --port 8000 \
   --served-model-name prismmlx/lfm3 \
@@ -135,8 +137,12 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --api-key local
 ```
 
-A compatible DFlash drafter can be enabled with
-`--draft-model /path/to/compatible-drafter`.
+This is the high-speed configuration used for the speculative-decoding
+measurements. When `--draft-model` is a Hugging Face repository ID, PrismMLX
+downloads the drafter during startup and loads it alongside the target model.
+Subsequent starts reuse the Hugging Face cache. `--draft-model` also accepts a
+local drafter directory, and `--draft-revision` pins a Hub branch, tag or
+commit independently of the target checkpoint.
 
 Serving also starts PrismMLX Chat at <http://127.0.0.1:9134>. The bundled
 interface automatically uses the served model, streams replies, includes a
@@ -152,11 +158,13 @@ INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
 INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
 INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "tudor-iustin22/LFM3-1.7B-PrismMLX", "port": 8000, ...}
 INFO 12-13 11:51:43 [hub.py] Resolved model: tudor-iustin22/LFM3-1.7B-PrismMLX@4ac130b...
+INFO 12-13 11:51:43 [hub.py] Resolved drafter: Lottolabs/LFM3-1.7B-DFlash-Drafter@12fd1c5...
 INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (13 shards, 928.0 MiB)
 INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=4096, layers=24, hidden_size=2048
 INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
 INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
 INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [engine.py] Optimization: exact speculative lookup and DFlash enabled
 INFO 12-13 11:51:44 [webui.py] Web interface: http://127.0.0.1:9134 (model: prismmlx/lfm3)
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
@@ -280,7 +288,8 @@ curl http://127.0.0.1:8000/health
 | `--served-model-name` | Model identifier returned by `/v1/models` |
 | `--max-model-len` | Context limit, capped by the checkpoint configuration |
 | `--max-num-seqs` | Request concurrency; currently limited to `1` |
-| `--draft-model` | LFM3 DFlash drafter directory |
+| `--draft-model` | LFM3 DFlash drafter: local directory or Hugging Face repository ID |
+| `--draft-revision` | Hugging Face branch, tag or commit for `--draft-model` |
 | `--no-speculation` | Disable lookup and DFlash speculation |
 | `--prefill-chunk` | Prompt tokens processed per prefill chunk |
 | `--pipeline` / `--no-pipeline` | Enable or disable one-token host pipelining |

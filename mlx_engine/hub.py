@@ -10,6 +10,7 @@ _REPO_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$"
 
 def resolve_model(model, revision=None):
     """Return a local model directory, downloading a Hub snapshot when needed."""
+    model = str(model)
     path = Path(model).expanduser()
     if path.is_dir():
         if revision is not None:

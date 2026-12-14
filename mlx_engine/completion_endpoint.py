@@ -62,7 +62,7 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
           qwen_adaptive=True, qwen_adaptive_policy="immediate",
           host="127.0.0.1", api_key=None, served_model_name=None,
           max_model_len=None, startup_log=True, model_label=None, launch_args=None,
-          web_ui=True, web_port=None, web_host="127.0.0.1"):
+          web_ui=True, web_port=None, web_host="127.0.0.1", drafter_label=None):
     def log(message, source="engine.py"):
         if startup_log:
             stamp = datetime.now(timezone.utc).strftime("%m-%d %H:%M:%S")
@@ -81,6 +81,8 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
             source="cli_args.py",
         )
     log(f"Resolved model: {model_label or path}", source="hub.py")
+    if dflash_path is not None:
+        log(f"Resolved drafter: {drafter_label or dflash_path}", source="hub.py")
     weight_files = sorted(path.glob("*.safetensors"))
     weight_bytes = sum(item.stat().st_size for item in weight_files if item.is_file())
     log(
