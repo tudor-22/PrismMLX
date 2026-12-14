@@ -82,6 +82,9 @@ Serve this checkpoint:
 
 ```sh
 prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
   --served-model-name prismmlx/lfm3 \
   --max-model-len 4096 \
   --compile-conv \
