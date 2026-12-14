@@ -27,6 +27,10 @@ tags:
 
 # LFM3-1.7B-PrismMLX
 
+## Install PrismMLX
+
+[![Install PrismMLX from GitHub](https://img.shields.io/badge/Install_from_GitHub-181717?style=for-the-badge&logo=github)](https://github.com/tudor-22/PrismMLX)
+
 MLX-native 4-bit checkpoint of
 [`LiquidAI/LFM3-1.7B`](https://huggingface.co/LiquidAI/LFM3-1.7B), converted
 and packaged for the PrismMLX inference engine.

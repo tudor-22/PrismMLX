@@ -25,3 +25,6 @@ prism-mlx = "mlx_engine.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["mlx_engine*"]
+
+[tool.setuptools.package-data]
+mlx_engine = ["web/*.html", "web/*.css", "web/*.js", "web/*.svg"]

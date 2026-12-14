@@ -34,7 +34,8 @@ def main(argv=None):
     parser.add_argument("--wire-weights", action=argparse.BooleanOptionalAction,
                         default=True)
     parser.add_argument("--stream-interval", type=int, default=1)
-    parser.add_argument("--no-webui", action="store_true")
+    parser.add_argument("--no-webui", action="store_true",
+                        help="do not start the local web interface on port 9134")
     args = parser.parse_args(argv)
     if args.max_num_seqs != 1:
         parser.error("PrismMLX currently supports --max-num-seqs 1")
@@ -64,6 +65,7 @@ def main(argv=None):
         "upstream_long": args.upstream_long,
         "wire_weights": args.wire_weights,
         "pipeline": args.pipeline,
+        "web_ui": not args.no_webui,
         "api_key_configured": bool(args.api_key),
     }
     serve(
@@ -86,6 +88,7 @@ def main(argv=None):
         max_model_len=args.max_model_len,
         model_label=model_label,
         launch_args=launch_args,
+        web_ui=not args.no_webui,
     )
 
 

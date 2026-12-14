@@ -58,6 +58,11 @@
   <a href="README.he.md">עברית</a>
 </p>
 
+> **New:** PrismMLX now includes a built-in WebUI for direct chat with the model
+> you serve. Run `prism-mlx serve`, then open
+> <http://127.0.0.1:9134> for streamed replies, a Thinking on/off control and
+> tokens-per-second stats beneath each response.
+
 PrismMLX is an MLX inference engine for supported local text models. It combines
 ordinary target decoding with workload-aware lookup speculation, optional DFlash
 speculation and exact target verification. It also provides an OpenAI-compatible
@@ -133,6 +138,13 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
 A compatible DFlash drafter can be enabled with
 `--draft-model /path/to/compatible-drafter`.
 
+Serving also starts PrismMLX Chat at <http://127.0.0.1:9134>. The bundled
+interface automatically uses the served model, streams replies, includes a
+Thinking on/off control for checkpoints whose chat template supports
+`enable_thinking`, and shows decode speed beneath every assistant response.
+The interface binds only to the local machine and proxies through the model
+server's API key. Use `--no-webui` to disable it.
+
 Startup reports progress as each stage completes:
 
 ```text
@@ -145,6 +157,7 @@ INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=40
 INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
 INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
 INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [webui.py] Web interface: http://127.0.0.1:9134 (model: prismmlx/lfm3)
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
 INFO 12-13 11:51:44 [server.py] Application startup complete
@@ -277,8 +290,11 @@ curl http://127.0.0.1:8000/health
 | `--table-rope` / `--no-table-rope` | Cache common LFM3 rotary positions |
 | `--wire-weights` / `--no-wire-weights` | Keep resident weights wired |
 | `--stream-interval` | Tokens grouped into each streamed chunk |
+| `--no-webui` | Do not start the local chat interface |
 
 An API key is required when binding to a non-loopback address.
+Set `PRISMMLX_WEB_PORT` to override the web interface's default port when
+`9134` is already in use.
 
 The CLI also exposes raw generation:
 

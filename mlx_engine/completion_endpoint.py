@@ -34,6 +34,7 @@ from mlx_vlm.tokenizer_utils import load_tokenizer
 from mlx_engine.runtime import generate, generate_upstream
 from mlx_engine.hub import resolve_model
 from mlx_engine.telemetry import EngineTelemetry
+from mlx_engine.webui import MAX_NEW_TOKENS, WEB_PORT, start_web_ui
 from mlx_engine.projections import (
     cache_rotary_tables, fuse_feed_forward, fuse_greedy_argmax, use_native_rotary,
 )
@@ -60,7 +61,8 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
           optimized_attention=False, fast_readout=False, qwen_depth=3,
           qwen_adaptive=True, qwen_adaptive_policy="immediate",
           host="127.0.0.1", api_key=None, served_model_name=None,
-          max_model_len=None, startup_log=True, model_label=None, launch_args=None):
+          max_model_len=None, startup_log=True, model_label=None, launch_args=None,
+          web_ui=True, web_port=None, web_host="127.0.0.1"):
     def log(message, source="engine.py"):
         if startup_log:
             stamp = datetime.now(timezone.utc).strftime("%m-%d %H:%M:%S")
@@ -340,7 +342,10 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
                         "",
                     )
                     ids = tokenizer.encode(prompt, add_special_tokens=False).ids
-                    limit = data.get("max_tokens", data.get("max_completion_tokens"))
+                    remaining = config["max_position_embeddings"] - len(ids)
+                    requested_limit = data.get("max_tokens", data.get("max_completion_tokens"))
+                    limit = (min(MAX_NEW_TOKENS, remaining) if requested_limit is None
+                             else requested_limit)
                 else:
                     prompt = data["prompt"]
                     if not isinstance(prompt, str):
@@ -348,7 +353,8 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
                     routing_prompt = prompt
                     ids = tokenizer.encode(prompt, add_special_tokens=False).ids
                     limit = data["max_tokens"]
-                if not ids or not 1 <= limit <= config["max_position_embeddings"]-len(ids):
+                    remaining = config["max_position_embeddings"] - len(ids)
+                if not ids or not 1 <= limit <= remaining:
                     raise ValueError("invalid lengths")
             except (KeyError, TypeError, ValueError) as error:
                 self.send_error(400, str(error))
@@ -556,13 +562,37 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
             log(f"Started server process [{os.getpid()}]", source="server.py")
             log("Waiting for application startup", source="server.py")
             telemetry.start()
-            log("Application startup complete", source="server.py")
-            log(f"Running on http://{host}:{port} (Press CTRL+C to quit)", source="server.py")
+            interface = None
             try:
+                if web_ui:
+                    selected_port = web_port
+                    if selected_port is None:
+                        selected_port = int(os.environ.get("PRISMMLX_WEB_PORT", WEB_PORT))
+                    if not 0 <= selected_port <= 65535:
+                        raise ValueError("PrismMLX web port must be between 0 and 65535")
+                    interface = start_web_ui(
+                        host,
+                        server.server_address[1],
+                        model_name,
+                        api_key=api_key,
+                        host=web_host,
+                        port=selected_port,
+                        max_model_len=config["max_position_embeddings"],
+                        log=lambda message: log(message, source="webui.py"),
+                    )
+                    service_info["web_ui"] = interface.url
+                    log(
+                        f"Web interface: {interface.url} (model: {model_name})",
+                        source="webui.py",
+                    )
+                log("Application startup complete", source="server.py")
+                log(f"Running on http://{host}:{port} (Press CTRL+C to quit)", source="server.py")
                 server.serve_forever()
             except KeyboardInterrupt:
                 log("Application shutdown complete", source="server.py")
             finally:
+                if interface is not None:
+                    interface.close()
                 telemetry.stop()
 
 
@@ -594,6 +624,8 @@ if __name__ == "__main__":
     parser.add_argument("--qwen-adaptive-policy",
                         choices=("immediate", "zero", "streak"),
                         default="immediate")
+    parser.add_argument("--no-webui", action="store_true",
+                        help="do not start the local web interface on port 9134")
     args = parser.parse_args()
     if args.prefill_chunk < 1:
         parser.error("prefill chunk must be positive")
@@ -613,4 +645,4 @@ if __name__ == "__main__":
           args.wire_weights, args.block, args.stream_batch,
           args.optimized_attention, args.fast_readout, args.qwen_depth,
           args.qwen_adaptive, args.qwen_adaptive_policy,
-          model_label=model_label)
+          model_label=model_label, web_ui=not args.no_webui)
