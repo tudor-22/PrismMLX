@@ -58,6 +58,9 @@
   <a href="README.he.md">עברית</a>
 </p>
 
+> **새 기능:** PrismMLX에 제공 중인 모델과 직접 채팅할 수 있는 기본 제공 WebUI가 추가되었습니다. `prism-mlx serve`를 실행한 다음
+> <http://127.0.0.1:9134>를 열면 스트리밍 응답, Thinking 켜기/끄기 제어 및 각 응답 아래의 초당 토큰 통계를 확인할 수 있습니다.
+
 PrismMLX은 지원되는 로컬 텍스트 모델을 위한 MLX 추론 엔진입니다. 그것은 결합한다
 워크로드 인식 조회 추측을 사용한 일반 대상 디코딩, 옵션 DFlash
 추측과 정확한 목표 검증. 또한 OpenAI 호환 기능을 제공합니다.
@@ -109,16 +112,37 @@ python3.12 -m venv .venv
 
 PrismMLX에는 현재 Apple silicon 및 Python 3.12에 macOS가 필요합니다.
 
-<a id="quick-start"></a>
-## 빠른 시작
+### 최적화된 모델
 
-Hugging Face 또는 로컬에서 호환 가능한 LFM3 MLX 체크포인트 제공
-디렉토리. 이 예에서는 프로젝트 중에 사용된 게시된 체크포인트를 고정합니다.
-품질 평가:
+모델을 선택하면 권장 서비스 명령이 펼쳐집니다.
+
+<details>
+<summary><b>Qwen3.5 0.8B — 기본 MTP 초안 작성기</b></summary>
+
+Apple A18 Pro에서 PrismMLX는 융합 Qwen MLP 투영과 숨겨진 상태만 처리하는 양자화된 그리디 판독을 사용하여 4비트 Qwen3.5-0.8B 체크포인트를 제공합니다.
+
+```sh
+prism-mlx serve mlx-community/Qwen3.5-0.8B-4bit \
+  --revision da28692b5f139cb0ec58a356b437486b7dac7462 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 4096 \
+  --api-key local
+```
+
+mlx-community 체크포인트에는 MTP 텐서가 포함되어 있지 않습니다. A18 Pro에서 PrismMLX는 `guru87/Qwen3.5-0.8B-MTP`의 고정된 39 MiB 공식 헤드를 자동으로 가져오고, mlx-vlm의 공유 KV MTP 루프를 두 토큰 검증 블록(제안 토큰 1개와 보너스 토큰 1개)으로 사용합니다. 다양한 응답에서는 더 긴 블록보다 초안 작성 비용을 더 많이 회수하지 못합니다. `--qwen-mtp-model`로 로컬 또는 다른 Hub 헤드를 지정하거나 `--no-qwen-mtp`로 대상 전용 디코딩을 강제할 수 있습니다.
+
+</details>
+
+<details>
+<summary><b>LFM3 1.7B — DFlash 초안 작성기 및 최적화된 A18 프로필</b></summary>
+
+Apple A18 Pro에서 이 프로필은 컴파일된 컨볼루션, 융합 어텐션, 적응형 조회 추측, 선택적 DFlash 초안 작성, 캐시된 회전 위치 및 상주 가중치를 활성화합니다. 고정된 DFlash 초안 작성기는 자동으로 다운로드됩니다.
 
 ```sh
 prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
   --host 127.0.0.1 \
   --port 8000 \
   --served-model-name prismmlx/lfm3 \
@@ -130,8 +154,38 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --api-key local
 ```
 
-호환 가능한 DFlash 초안 작성 도구는 다음을 사용하여 활성화할 수 있습니다.
-`--draft-model /path/to/compatible-drafter`.
+</details>
+
+<a id="quick-start"></a>
+## 빠른 시작
+
+Hugging Face 또는 로컬에서 호환 가능한 LFM3 MLX 체크포인트 제공
+디렉토리. 이 예에서는 프로젝트 중에 사용된 게시된 체크포인트를 고정합니다.
+품질 평가:
+
+```sh
+prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --served-model-name prismmlx/lfm3 \
+  --max-model-len 4096 \
+  --compile-conv \
+  --optimized-attention \
+  --table-rope \
+  --upstream-long \
+  --api-key local
+```
+
+이것은 추측 디코딩 측정에 사용되는 고속 구성입니다. `--draft-model`이 Hugging Face 저장소 ID이면 PrismMLX는 시작 중에 초안 작성기를 다운로드하고 대상 모델과 함께 로드합니다. 이후 시작에서는 Hugging Face 캐시를 재사용합니다. `--draft-model`은 로컬 디렉터리도 허용하며, `--draft-revision`은 대상 체크포인트와 별도로 Hub 브랜치, 태그 또는 커밋을 고정합니다.
+
+대화형 채팅에서는 일반 대화가 파이프라인화된 대상 디코더를 계속 사용하며, 반복되는 연속이 감지된 후에만 조회 검증으로 적응합니다. 구현, 산술/추론, 데이터 비교 및 예측 가능한 구조화 출력 프롬프트는 DFlash 초안 작성기를 사용할 수 있습니다. 컨텍스트 및 어텐션 가중치는 로드 시 8비트 affine 저장소로 변환되고, MLP 투영은 4비트 저장소를 사용하며, 대상 모델은 추측 검증 중 융합 그리디 어휘 판독을 사용합니다. 이러한 변경은 대화형 지연 시간을 우선하며 게시된 벤치마크 구성을 소급 변경하지 않습니다.
+
+멀티턴 채팅은 메모리에서 하나의 활성 대상 캐시 슬롯도 유지합니다. 다음에 렌더링된 대화가 캐시된 토큰 시퀀스로 시작하면 PrismMLX는 새 접미사만 미리 채우고 `cached_tokens` 및 `new_prefill_tokens`를 통해 재사용을 보고합니다. 이는 이미 진행 중인 대화의 첫 토큰 시간을 줄이며 서버 재시작을 넘어 지속되지 않습니다.
+
+서비스를 시작하면 <http://127.0.0.1:9134>에서 PrismMLX Chat도 시작됩니다. 기본 제공 인터페이스는 제공 중인 모델을 자동으로 사용하고 응답을 스트리밍하며, 채팅 템플릿이 `enable_thinking`을 지원하는 체크포인트용 Thinking 켜기/끄기 제어를 포함하고 각 어시스턴트 응답 아래에 디코드 속도를 표시합니다. 인터페이스는 로컬 시스템에만 바인딩되며 모델 서버의 API 키를 통해 프록시합니다. `--no-webui`로 비활성화할 수 있습니다.
 
 시작은 각 단계가 완료될 때 진행 상황을 보고합니다.
 
@@ -140,11 +194,14 @@ INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
 INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
 INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "tudor-iustin22/LFM3-1.7B-PrismMLX", "port": 8000, ...}
 INFO 12-13 11:51:43 [hub.py] Resolved model: tudor-iustin22/LFM3-1.7B-PrismMLX@4ac130b...
+INFO 12-13 11:51:43 [hub.py] Resolved drafter: Lottolabs/LFM3-1.7B-DFlash-Drafter@12fd1c5...
 INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (13 shards, 928.0 MiB)
 INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=4096, layers=24, hidden_size=2048
 INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
 INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
 INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [engine.py] Optimization: exact speculative lookup and DFlash enabled
+INFO 12-13 11:51:44 [webui.py] Web interface: http://127.0.0.1:9134 (model: prismmlx/lfm3)
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
 INFO 12-13 11:51:44 [server.py] Application startup complete
@@ -265,18 +322,26 @@ curl http://127.0.0.1:8000/health
 | `--served-model-name` | `/v1/models`에서 반환된 모델 식별자 |
 | `--max-model-len` | 체크포인트 구성으로 제한되는 컨텍스트 제한 |
 | `--max-num-seqs` | 동시성을 요청합니다. 현재 `1`로 제한됨 |
-| `--draft-model` | LFM3 DFlash 제도자 디렉토리 |
+| `--draft-model` | LFM3 DFlash 초안 작성기: 로컬 디렉터리 또는 Hugging Face 저장소 ID |
+| `--draft-revision` | `--draft-model`용 Hugging Face 브랜치, 태그 또는 커밋 |
 | `--no-speculation` | 조회 및 DFlash 추측 비활성화 |
 | `--prefill-chunk` | 미리 채우기 청크별로 처리되는 프롬프트 토큰 |
 | `--pipeline` / `--no-pipeline` | 단일 토큰 호스트 파이프라인 활성화 또는 비활성화 |
 | `--compile-conv` | LFM3 컨볼루션 블록 컴파일 |
 | `--optimized-attention` | 퓨즈는 짧은 관심 예측을 지원했습니다 |
 | `--upstream-long` | 긴 LFM3 프롬프트에 업스트림 생성 사용 |
+| `--qwen-mtp` / `--no-qwen-mtp` | 기본 Qwen3.5 MTP 활성화 또는 비활성화(A18 Pro에서 자동) |
+| `--qwen-mtp-model` | 로컬 MTP 헤드 디렉터리 또는 Hugging Face 저장소 ID |
 | `--table-rope` / `--no-table-rope` | 캐시 공통 LFM3 회전 위치 |
 | `--wire-weights` / `--no-wire-weights` | 상주 중량을 유선으로 유지 |
 | `--stream-interval` | 스트리밍된 각 청크로 그룹화된 토큰 |
+| `--no-webui` | 로컬 채팅 인터페이스를 시작하지 않음 |
 
 루프백이 아닌 주소에 바인딩하려면 API 키가 필요합니다.
+
+Apple A18 Pro에서는 `--compile-conv`와 `--optimized-attention`이 기본으로 활성화됩니다. 해당 `--no-...` 형식으로 하드웨어 프로필을 재정의할 수 있습니다.
+
+`9134`가 이미 사용 중이면 `PRISMMLX_WEB_PORT`를 설정하여 웹 인터페이스의 기본 포트를 변경할 수 있습니다.
 
 CLI는 원시 생성도 공개합니다.
 

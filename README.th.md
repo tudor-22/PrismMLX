@@ -58,6 +58,9 @@
   <a href="README.he.md">עברית</a>
 </p>
 
+> **ใหม่:** PrismMLX มี WebUI ในตัวสำหรับแชทโดยตรงกับโมเดลที่คุณให้บริการ เรียกใช้ `prism-mlx serve` แล้วเปิด
+> <http://127.0.0.1:9134> เพื่อดูคำตอบแบบสตรีม ควบคุมการเปิด/ปิด Thinking และสถิติโทเค็นต่อวินาทีใต้แต่ละคำตอบ
+
 PrismMLX เป็นเครื่องมืออนุมาน MLX สำหรับโมเดลข้อความในเครื่องที่รองรับ มันรวมกัน
 การถอดรหัสเป้าหมายทั่วไปพร้อมการเก็งกำไรการค้นหาที่รับรู้เวิร์กโหลด ตัวเลือก DFlash
 การเก็งกำไรและการตรวจสอบเป้าหมายที่แน่นอน นอกจากนี้ยังมี OpenAI ที่เข้ากันได้
@@ -109,16 +112,37 @@ python3.12 -m venv .venv
 
 ขณะนี้ PrismMLX ต้องใช้ macOS บน Apple silicon และ Python 3.12
 
-<a id="quick-start"></a>
-## เริ่มต้นอย่างรวดเร็ว
+### โมเดลที่ปรับให้เหมาะสม
 
-ให้บริการจุดตรวจสอบ LFM3 MLX ที่เข้ากันได้จาก Hugging Face หรือท้องถิ่น
-ไดเรกทอรี ตัวอย่างนี้จะปักหมุดจุดตรวจสอบที่เผยแพร่ซึ่งใช้ในระหว่างโครงการ
-การประเมินคุณภาพ:
+เลือกโมเดลเพื่อแสดงคำสั่งให้บริการที่แนะนำ
+
+<details>
+<summary><b>Qwen3.5 0.8B — ตัวร่าง MTP แบบเนทีฟ</b></summary>
+
+บน Apple A18 Pro PrismMLX ให้บริการเช็กพอยต์ Qwen3.5-0.8B แบบ 4 บิต ด้วยการฉาย Qwen MLP แบบหลอมรวมและการอ่านแบบ greedy แบบควอนไทซ์ที่ประมวลผลเฉพาะสถานะซ่อน:
+
+```sh
+prism-mlx serve mlx-community/Qwen3.5-0.8B-4bit \
+  --revision da28692b5f139cb0ec58a356b437486b7dac7462 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 4096 \
+  --api-key local
+```
+
+เช็กพอยต์ mlx-community ไม่มีเทนเซอร์ MTP ฝังอยู่ บน A18 Pro PrismMLX จะดาวน์โหลดส่วนหัวทางการขนาด 39 MiB แบบปักหมุดจาก `guru87/Qwen3.5-0.8B-MTP` โดยอัตโนมัติ และใช้ลูป MTP แบบใช้ KV ร่วมของ mlx-vlm พร้อมบล็อกตรวจสอบสองโทเค็น (ข้อเสนอหนึ่งและโทเค็นโบนัสหนึ่ง) ในคำตอบที่หลากหลาย บล็อกที่ยาวขึ้นเพิ่มงานให้ตัวร่างมากกว่าที่ชดเชยได้ ใช้ `--qwen-mtp-model` สำหรับส่วนหัวในเครื่องหรือ Hub อื่น หรือ `--no-qwen-mtp` เพื่อบังคับการถอดรหัสด้วยโมเดลเป้าหมายเท่านั้น
+
+</details>
+
+<details>
+<summary><b>LFM3 1.7B — ตัวร่าง DFlash และโปรไฟล์ A18 ที่ปรับให้เหมาะสม</b></summary>
+
+บน Apple A18 Pro โปรไฟล์นี้เปิดใช้คอนโวลูชันที่คอมไพล์แล้ว แอตเทนชันแบบหลอมรวม การเก็งกำไรด้วยการค้นหาแบบปรับตัว การร่าง DFlash แบบเลือกสรร ตำแหน่งการหมุนที่แคชไว้ และน้ำหนักที่ยึดไว้ในหน่วยความจำ ตัวร่าง DFlash แบบปักหมุดจะถูกดาวน์โหลดโดยอัตโนมัติ:
 
 ```sh
 prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
   --host 127.0.0.1 \
   --port 8000 \
   --served-model-name prismmlx/lfm3 \
@@ -130,8 +154,38 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --api-key local
 ```
 
-สามารถเปิดใช้งานเครื่องมือร่าง DFlash ที่เข้ากันได้
-`--draft-model /path/to/compatible-drafter`.
+</details>
+
+<a id="quick-start"></a>
+## เริ่มต้นอย่างรวดเร็ว
+
+ให้บริการจุดตรวจสอบ LFM3 MLX ที่เข้ากันได้จาก Hugging Face หรือท้องถิ่น
+ไดเรกทอรี ตัวอย่างนี้จะปักหมุดจุดตรวจสอบที่เผยแพร่ซึ่งใช้ในระหว่างโครงการ
+การประเมินคุณภาพ:
+
+```sh
+prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --served-model-name prismmlx/lfm3 \
+  --max-model-len 4096 \
+  --compile-conv \
+  --optimized-attention \
+  --table-rope \
+  --upstream-long \
+  --api-key local
+```
+
+นี่คือการกำหนดค่าความเร็วสูงที่ใช้ในการวัดการถอดรหัสเชิงเก็งกำไร เมื่อ `--draft-model` เป็น ID ของรีโพ Hugging Face PrismMLX จะดาวน์โหลดตัวร่างระหว่างเริ่มระบบและโหลดพร้อมกับโมเดลเป้าหมาย การเริ่มระบบครั้งต่อไปจะใช้แคช Hugging Face ซ้ำ `--draft-model` ยังรับไดเรกทอรีในเครื่อง และ `--draft-revision` ปักหมุดสาขา แท็ก หรือคอมมิตของ Hub แยกจากเช็กพอยต์เป้าหมาย
+
+ในการแชทแบบโต้ตอบ บทสนทนาทั่วไปยังคงใช้ตัวถอดรหัสเป้าหมายแบบไปป์ไลน์ และจะเปลี่ยนไปใช้การตรวจสอบด้วยการค้นหาเฉพาะเมื่อพบส่วนต่อเนื่องซ้ำ พรอมต์ด้านการใช้งานเลขคณิต/การใช้เหตุผล การเปรียบเทียบข้อมูล และเอาต์พุตแบบมีโครงสร้างที่คาดการณ์ได้สามารถใช้ตัวร่าง DFlash น้ำหนักบริบทและแอตเทนชันจะถูกแปลงเป็นที่เก็บแบบ affine 8 บิตเมื่อโหลด การฉาย MLP ใช้ที่เก็บ 4 บิต และโมเดลเป้าหมายใช้การอ่านคำศัพท์แบบ greedy ที่หลอมรวมระหว่างการตรวจสอบเชิงเก็งกำไร การเปลี่ยนแปลงเหล่านี้ ช่วยลดความหน่วงแบบโต้ตอบและไม่เปลี่ยนการกำหนดค่ามาตรฐานที่เผยแพร่ย้อนหลัง
+
+แชทหลายรอบยังเก็บช่องแคชเป้าหมายที่ใช้งานอยู่หนึ่งช่องในหน่วยความจำ เมื่อบทสนทนาที่เรนเดอร์ครั้งถัดไปเริ่มด้วยลำดับโทเค็นที่แคชไว้ PrismMLX จะเติมเฉพาะส่วนต่อท้ายใหม่และรายงานการใช้ซ้ำผ่าน `cached_tokens` และ `new_prefill_tokens` ซึ่งช่วยลดเวลาถึงโทเค็นแรกในบทสนทนาที่มีอยู่ แคชจะไม่คงอยู่ข้ามการรีสตาร์ตเซิร์ฟเวอร์
+
+การให้บริการยังเริ่ม PrismMLX Chat ที่ <http://127.0.0.1:9134> อินเทอร์เฟซที่รวมมาจะใช้โมเดลที่ให้บริการโดยอัตโนมัติ สตรีมคำตอบ มีการควบคุมการเปิด/ปิด Thinking สำหรับเช็กพอยต์ที่เทมเพลตแชทรองรับ `enable_thinking` และแสดงความเร็วในการถอดรหัสใต้แต่ละคำตอบของผู้ช่วย อินเทอร์เฟซผูกเฉพาะกับเครื่องในเครื่องและพร็อกซีผ่านคีย์ API ของเซิร์ฟเวอร์โมเดล ใช้ `--no-webui` เพื่อปิดการใช้งาน
 
 การเริ่มต้นรายงานความคืบหน้าเมื่อแต่ละขั้นตอนเสร็จสมบูรณ์:
 
@@ -140,11 +194,14 @@ INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
 INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
 INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "tudor-iustin22/LFM3-1.7B-PrismMLX", "port": 8000, ...}
 INFO 12-13 11:51:43 [hub.py] Resolved model: tudor-iustin22/LFM3-1.7B-PrismMLX@4ac130b...
+INFO 12-13 11:51:43 [hub.py] Resolved drafter: Lottolabs/LFM3-1.7B-DFlash-Drafter@12fd1c5...
 INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (13 shards, 928.0 MiB)
 INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=4096, layers=24, hidden_size=2048
 INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
 INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
 INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [engine.py] Optimization: exact speculative lookup and DFlash enabled
+INFO 12-13 11:51:44 [webui.py] Web interface: http://127.0.0.1:9134 (model: prismmlx/lfm3)
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
 INFO 12-13 11:51:44 [server.py] Application startup complete
@@ -265,18 +322,26 @@ curl http://127.0.0.1:8000/health
 | `--served-model-name` | ตัวระบุโมเดลที่ส่งคืนโดย `/v1/models` |
 | `--max-model-len` | ขีดจำกัดบริบท ต่อยอดโดยการกำหนดค่าจุดตรวจสอบ |
 | `--max-num-seqs` | ขอความเห็นพ้องต้องกัน; ปัจจุบันจำกัดอยู่ที่ `1` |
-| `--draft-model` | LFM3 DFlash ไดเร็กทอรีผู้ร่าง |
+| `--draft-model` | ตัวร่าง DFlash ของ LFM3: ไดเรกทอรีในเครื่องหรือ ID รีโพ Hugging Face |
+| `--draft-revision` | สาขา แท็ก หรือคอมมิต Hugging Face สำหรับ `--draft-model` |
 | `--no-speculation` | ปิดการใช้งานการค้นหาและการเก็งกำไร DFlash |
 | `--prefill-chunk` | โทเค็นพร้อมท์ที่ประมวลผลต่อก้อนที่เติมไว้ล่วงหน้า |
 | `--pipeline` / `--no-pipeline` | เปิดใช้งานหรือปิดใช้งานไปป์ไลน์โฮสต์โทเค็นเดียว |
 | `--compile-conv` | คอมไพล์ LFM3 บล็อกการบิด |
 | `--optimized-attention` | ฟิวส์รองรับการฉายภาพความสนใจระยะสั้น |
 | `--upstream-long` | ใช้การสร้างอัปสตรีมเป็นเวลานาน LFM3 พร้อมท์ |
+| `--qwen-mtp` / `--no-qwen-mtp` | เปิดหรือปิด MTP แบบเนทีฟของ Qwen3.5 (อัตโนมัติบน A18 Pro) |
+| `--qwen-mtp-model` | ไดเรกทอรีส่วนหัว MTP ในเครื่องหรือ ID รีโพ Hugging Face |
 | `--table-rope` / `--no-table-rope` | แคชทั่วไป LFM3 ตำแหน่งหมุน |
 | `--wire-weights` / `--no-wire-weights` | เก็บตุ้มน้ำหนักแบบมีสาย |
 | `--stream-interval` | โทเค็นที่จัดกลุ่มไว้ในแต่ละก้อนที่สตรีม |
+| `--no-webui` | ไม่เริ่มอินเทอร์เฟซแชทในเครื่อง |
 
 จำเป็นต้องใช้คีย์ API เมื่อเชื่อมโยงกับที่อยู่ที่ไม่ใช่แบบย้อนกลับ
+
+บน Apple A18 Pro `--compile-conv` และ `--optimized-attention` เปิดใช้งานตามค่าเริ่มต้น ใช้รูปแบบ `--no-...` เพื่อเขียนทับโปรไฟล์ฮาร์ดแวร์
+
+ตั้งค่า `PRISMMLX_WEB_PORT` เพื่อเขียนทับพอร์ตเริ่มต้นของอินเทอร์เฟซเว็บเมื่อ `9134` ถูกใช้งานแล้ว
 
 CLI ยังเปิดเผยการสร้างดิบ:
 

@@ -58,6 +58,9 @@
   <a href="README.he.md">עברית</a>
 </p>
 
+> **Nouveau :** PrismMLX intègre désormais une WebUI pour discuter directement avec le modèle servi. Exécutez `prism-mlx serve`, puis ouvrez
+> <http://127.0.0.1:9134> pour obtenir des réponses en streaming, un contrôle Thinking activé/désactivé et le nombre de jetons par seconde sous chaque réponse.
+
 PrismMLX est un moteur d'inférence MLX pour les modèles de texte locaux pris en charge. Il combine
 décodage de cible ordinaire avec spéculation de recherche tenant compte de la charge de travail, facultatif DFlash
 spéculation et vérification exacte de la cible. Il fournit également un compatible OpenAI
@@ -109,16 +112,37 @@ python3.12 -m venv .venv
 
 PrismMLX nécessite actuellement macOS sur Apple silicon et Python 3.12.
 
-<a id="quick-start"></a>
-## Démarrage rapide
+### Modèles optimisés
 
-Servir n'importe quel point de contrôle compatible LFM3 MLX à partir de Hugging Face ou d'un local
-répertoire. Cet exemple épingle le point de contrôle publié utilisé lors de l'exécution du projet.
-évaluation de la qualité :
+Sélectionnez un modèle pour afficher sa commande de service recommandée.
+
+<details>
+<summary><b>Qwen3.5 0.8B — brouillon MTP natif</b></summary>
+
+Sur Apple A18 Pro, PrismMLX sert le point de contrôle Qwen3.5-0.8B en 4 bits avec des projections MLP Qwen fusionnées et une lecture gloutonne quantifiée limitée aux états cachés :
+
+```sh
+prism-mlx serve mlx-community/Qwen3.5-0.8B-4bit \
+  --revision da28692b5f139cb0ec58a356b437486b7dac7462 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 4096 \
+  --api-key local
+```
+
+Le point de contrôle mlx-community n’intègre pas de tenseurs MTP. Sur A18 Pro, PrismMLX télécharge automatiquement la tête officielle épinglée de 39 MiB depuis `guru87/Qwen3.5-0.8B-MTP` et utilise la boucle MTP à KV partagée de mlx-vlm avec des blocs de vérification de deux jetons (une proposition et un jeton bonus). Les blocs plus longs ajoutent plus de travail de brouillon qu’ils n’en récupèrent sur des réponses variées. Utilisez `--qwen-mtp-model` pour une tête locale ou d’un autre Hub, ou `--no-qwen-mtp` pour imposer un décodage avec le seul modèle cible.
+
+</details>
+
+<details>
+<summary><b>LFM3 1.7B — brouillon DFlash et profil A18 optimisé</b></summary>
+
+Sur Apple A18 Pro, ce profil active les convolutions compilées, l’attention fusionnée, la spéculation adaptative par recherche, le brouillon DFlash sélectif, les positions rotatives en cache et les poids résidents. Le brouillon DFlash épinglé est téléchargé automatiquement :
 
 ```sh
 prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
   --host 127.0.0.1 \
   --port 8000 \
   --served-model-name prismmlx/lfm3 \
@@ -130,8 +154,38 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --api-key local
 ```
 
-Un dessinateur DFlash compatible peut être activé avec
-`--draft-model /path/to/compatible-drafter`.
+</details>
+
+<a id="quick-start"></a>
+## Démarrage rapide
+
+Servir n'importe quel point de contrôle compatible LFM3 MLX à partir de Hugging Face ou d'un local
+répertoire. Cet exemple épingle le point de contrôle publié utilisé lors de l'exécution du projet.
+évaluation de la qualité :
+
+```sh
+prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --served-model-name prismmlx/lfm3 \
+  --max-model-len 4096 \
+  --compile-conv \
+  --optimized-attention \
+  --table-rope \
+  --upstream-long \
+  --api-key local
+```
+
+Il s’agit de la configuration haute vitesse utilisée pour les mesures de décodage spéculatif. Lorsque `--draft-model` est un ID de dépôt Hugging Face, PrismMLX télécharge le brouillon au démarrage et le charge avec le modèle cible. Les démarrages suivants réutilisent le cache Hugging Face. `--draft-model` accepte aussi un répertoire local, et `--draft-revision` épingle une branche, une étiquette ou un commit du Hub indépendamment du point de contrôle cible.
+
+En chat interactif, la conversation ordinaire reste sur le décodeur cible pipeliné et passe à la vérification par recherche uniquement après l’apparition d’une continuation répétée. Les invites d’implémentation, d’arithmétique/raisonnement, de comparaison de données et de sortie structurée prévisible peuvent utiliser le brouillon DFlash. Ses poids de contexte et d’attention sont convertis en stockage affine 8 bits au chargement, ses projections MLP utilisent un stockage 4 bits, et le modèle cible utilise une lecture gloutonne fusionnée du vocabulaire pendant la vérification spéculative. Ces changements privilégient la latence interactive et ne modifient pas rétroactivement la configuration de référence publiée.
+
+Le chat multi-tours conserve aussi un emplacement actif de cache cible en mémoire. Lorsque la conversation suivante rendue commence par la séquence de jetons mise en cache, PrismMLX ne préremplit que le nouveau suffixe et signale la réutilisation via `cached_tokens` et `new_prefill_tokens`. Cela réduit le temps jusqu’au premier jeton dans les conversations établies ; le cache n’est pas conservé après un redémarrage du serveur.
+
+Le service démarre aussi PrismMLX Chat sur <http://127.0.0.1:9134>. L’interface intégrée utilise automatiquement le modèle servi, diffuse les réponses, inclut un contrôle Thinking activé/désactivé pour les points de contrôle dont le modèle de chat prend en charge `enable_thinking`, et affiche la vitesse de décodage sous chaque réponse de l’assistant. L’interface n’écoute que sur la machine locale et passe par la clé API du serveur de modèles. Utilisez `--no-webui` pour la désactiver.
 
 Le démarrage rapporte la progression à mesure que chaque étape est terminée :
 
@@ -140,11 +194,14 @@ INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
 INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
 INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "tudor-iustin22/LFM3-1.7B-PrismMLX", "port": 8000, ...}
 INFO 12-13 11:51:43 [hub.py] Resolved model: tudor-iustin22/LFM3-1.7B-PrismMLX@4ac130b...
+INFO 12-13 11:51:43 [hub.py] Resolved drafter: Lottolabs/LFM3-1.7B-DFlash-Drafter@12fd1c5...
 INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (13 shards, 928.0 MiB)
 INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=4096, layers=24, hidden_size=2048
 INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
 INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
 INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [engine.py] Optimization: exact speculative lookup and DFlash enabled
+INFO 12-13 11:51:44 [webui.py] Web interface: http://127.0.0.1:9134 (model: prismmlx/lfm3)
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
 INFO 12-13 11:51:44 [server.py] Application startup complete
@@ -265,18 +322,26 @@ curl http://127.0.0.1:8000/health
 | `--served-model-name` | Identifiant du modèle renvoyé par `/v1/models` |
 | `--max-model-len` | Limite de contexte, plafonnée par la configuration du point de contrôle |
 | `--max-num-seqs` | Demander la simultanéité ; actuellement limité à `1` |
-| `--draft-model` | LFM3 DFlash Répertoire des rédacteurs |
+| `--draft-model` | Brouillon DFlash LFM3 : répertoire local ou ID de dépôt Hugging Face |
+| `--draft-revision` | Branche, étiquette ou commit Hugging Face pour `--draft-model` |
 | `--no-speculation` | Désactiver la recherche et la spéculation DFlash |
 | `--prefill-chunk` | Jetons d'invite traités par bloc de pré-remplissage |
 | `--pipeline` / `--no-pipeline` | Activer ou désactiver le pipeline d'hôte à jeton unique |
 | `--compile-conv` | Compiler LFM3 blocs de convolution |
 | `--optimized-attention` | Fuse a pris en charge les projections d'attention courtes |
 | `--upstream-long` | Utiliser la génération en amont pour les longues invites LFM3 |
+| `--qwen-mtp` / `--no-qwen-mtp` | Activer ou désactiver le MTP natif de Qwen3.5 (automatique sur A18 Pro) |
+| `--qwen-mtp-model` | Répertoire local de la tête MTP ou ID de dépôt Hugging Face |
 | `--table-rope` / `--no-table-rope` | Cache commun LFM3 positions rotatives |
 | `--wire-weights` / `--no-wire-weights` | Gardez les poids des résidents câblés |
 | `--stream-interval` | Jetons regroupés dans chaque morceau diffusé |
+| `--no-webui` | Ne pas démarrer l’interface de chat locale |
 
 Une clé API est requise lors de la liaison à une adresse sans bouclage.
+
+Sur un Apple A18 Pro, `--compile-conv` et `--optimized-attention` sont activés par défaut. Utilisez leurs formes `--no-...` pour remplacer le profil matériel.
+
+Définissez `PRISMMLX_WEB_PORT` pour remplacer le port par défaut de l’interface web lorsque `9134` est déjà utilisé.
 
 La CLI expose également la génération brute :
 

@@ -58,6 +58,9 @@
   <a href="README.he.md">עברית</a>
 </p>
 
+> **Baru:** PrismMLX kini menyertakan WebUI bawaan untuk mengobrol langsung dengan model yang Anda layani. Jalankan `prism-mlx serve`, lalu buka
+> <http://127.0.0.1:9134> untuk melihat balasan bertahap, kontrol Thinking aktif/nonaktif, dan statistik token per detik di bawah setiap balasan.
+
 PrismMLX adalah mesin inferensi MLX untuk model teks lokal yang didukung. Ini menggabungkan
 decoding target biasa dengan spekulasi pencarian sadar beban kerja, opsional DFlash
 spekulasi dan verifikasi target yang tepat. Ini juga menyediakan yang kompatibel dengan OpenAI
@@ -109,16 +112,37 @@ python3.12 -m venv .venv
 
 PrismMLX saat ini memerlukan macOS pada Apple silicon dan Python 3.12.
 
-<a id="quick-start"></a>
-## Mulai cepat
+### Model yang dioptimalkan
 
-Melayani pos pemeriksaan LFM3 MLX yang kompatibel dari Hugging Face atau lokal
-direktori. Contoh ini menyematkan pos pemeriksaan yang diterbitkan yang digunakan selama proyek berlangsung
-evaluasi kualitas:
+Pilih model untuk membuka perintah penyajian yang direkomendasikan.
+
+<details>
+<summary><b>Qwen3.5 0.8B — drafter MTP native</b></summary>
+
+Di Apple A18 Pro, PrismMLX menyajikan checkpoint Qwen3.5-0.8B 4-bit dengan proyeksi Qwen MLP yang digabungkan dan pembacaan greedy terkuantisasi yang hanya memproses keadaan tersembunyi:
+
+```sh
+prism-mlx serve mlx-community/Qwen3.5-0.8B-4bit \
+  --revision da28692b5f139cb0ec58a356b437486b7dac7462 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 4096 \
+  --api-key local
+```
+
+Checkpoint mlx-community tidak menyematkan tensor MTP. Di A18 Pro, PrismMLX secara otomatis mengunduh kepala resmi 39 MiB yang dipatok dari `guru87/Qwen3.5-0.8B-MTP` dan menggunakan loop MTP KV bersama mlx-vlm dengan blok verifikasi dua token (satu proposal dan satu token bonus). Pada balasan yang beragam, blok lebih panjang menambah lebih banyak kerja drafter daripada yang dapat diperoleh kembali. Gunakan `--qwen-mtp-model` untuk kepala lokal atau Hub lain, atau `--no-qwen-mtp` untuk memaksa decoding hanya dengan model target.
+
+</details>
+
+<details>
+<summary><b>LFM3 1.7B — drafter DFlash dan profil A18 yang dioptimalkan</b></summary>
+
+Di Apple A18 Pro, profil ini mengaktifkan konvolusi terkompilasi, atensi tergabung, spekulasi pencarian adaptif, drafting DFlash selektif, posisi rotari yang di-cache, dan bobot yang dipasang tetap di memori. Drafter DFlash yang dipatok diunduh secara otomatis:
 
 ```sh
 prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
   --host 127.0.0.1 \
   --port 8000 \
   --served-model-name prismmlx/lfm3 \
@@ -130,8 +154,38 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --api-key local
 ```
 
-DFlash drafter yang kompatibel dapat diaktifkan dengan
-`--draft-model /path/to/compatible-drafter`.
+</details>
+
+<a id="quick-start"></a>
+## Mulai cepat
+
+Melayani pos pemeriksaan LFM3 MLX yang kompatibel dari Hugging Face atau lokal
+direktori. Contoh ini menyematkan pos pemeriksaan yang diterbitkan yang digunakan selama proyek berlangsung
+evaluasi kualitas:
+
+```sh
+prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --served-model-name prismmlx/lfm3 \
+  --max-model-len 4096 \
+  --compile-conv \
+  --optimized-attention \
+  --table-rope \
+  --upstream-long \
+  --api-key local
+```
+
+Ini adalah konfigurasi berkecepatan tinggi yang digunakan untuk pengukuran decoding spekulatif. Saat `--draft-model` berupa ID repositori Hugging Face, PrismMLX mengunduh drafter selama startup dan memuatnya bersama model target. Startup berikutnya menggunakan kembali cache Hugging Face. `--draft-model` juga menerima direktori lokal, dan `--draft-revision` mematok cabang, tag, atau commit Hub secara independen dari checkpoint target.
+
+Dalam obrolan interaktif, percakapan biasa tetap menggunakan decoder target yang dipipelinekan dan beralih ke verifikasi pencarian hanya setelah muncul kelanjutan berulang. Perintah implementasi, aritmetika/penalaran, perbandingan data, dan keluaran terstruktur yang dapat diprediksi dapat memakai drafter DFlash. Bobot konteks dan atensinya dikonversi ke penyimpanan affine 8-bit saat dimuat, proyeksi MLP menggunakan penyimpanan 4-bit, dan model target menggunakan pembacaan kosakata greedy tergabung selama verifikasi spekulatif. Perubahan ini mengutamakan latensi interaktif dan tidak mengubah konfigurasi benchmark yang telah dipublikasikan secara retroaktif.
+
+Obrolan multiturn juga menyimpan satu slot cache target aktif di memori. Saat percakapan yang dirender berikutnya dimulai dengan urutan token yang di-cache, PrismMLX hanya mengisi awal akhiran baru dan melaporkan penggunaan kembali melalui `cached_tokens` dan `new_prefill_tokens`. Ini mengurangi waktu hingga token pertama dalam percakapan yang sudah berjalan; cache tidak dipertahankan antarrestart server.
+
+Penyajian juga memulai PrismMLX Chat di <http://127.0.0.1:9134>. Antarmuka bawaan secara otomatis memakai model yang dilayani, mengalirkan balasan, menyertakan kontrol Thinking aktif/nonaktif untuk checkpoint yang templat obrolannya mendukung `enable_thinking`, dan menampilkan kecepatan decoding di bawah setiap balasan asisten. Antarmuka hanya terikat ke mesin lokal dan mem-proxy melalui kunci API server model. Gunakan `--no-webui` untuk menonaktifkannya.
 
 Startup melaporkan kemajuan saat setiap tahap selesai:
 
@@ -140,11 +194,14 @@ INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
 INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
 INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "tudor-iustin22/LFM3-1.7B-PrismMLX", "port": 8000, ...}
 INFO 12-13 11:51:43 [hub.py] Resolved model: tudor-iustin22/LFM3-1.7B-PrismMLX@4ac130b...
+INFO 12-13 11:51:43 [hub.py] Resolved drafter: Lottolabs/LFM3-1.7B-DFlash-Drafter@12fd1c5...
 INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (13 shards, 928.0 MiB)
 INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=4096, layers=24, hidden_size=2048
 INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
 INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
 INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [engine.py] Optimization: exact speculative lookup and DFlash enabled
+INFO 12-13 11:51:44 [webui.py] Web interface: http://127.0.0.1:9134 (model: prismmlx/lfm3)
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
 INFO 12-13 11:51:44 [server.py] Application startup complete
@@ -265,18 +322,26 @@ curl http://127.0.0.1:8000/health
 | `--served-model-name` | Pengidentifikasi model dikembalikan oleh `/v1/models` |
 | `--max-model-len` | Batas konteks, dibatasi oleh konfigurasi pos pemeriksaan |
 | `--max-num-seqs` | Minta konkurensi; saat ini terbatas pada `1` |
-| `--draft-model` | LFM3 DFlash direktori perancang |
+| `--draft-model` | Drafter DFlash LFM3: direktori lokal atau ID repositori Hugging Face |
+| `--draft-revision` | Cabang, tag, atau commit Hugging Face untuk `--draft-model` |
 | `--no-speculation` | Nonaktifkan pencarian dan DFlash spekulasi |
 | `--prefill-chunk` | Token cepat diproses per potongan pra-pengisian |
 | `--pipeline` / `--no-pipeline` | Mengaktifkan atau menonaktifkan pipeline host satu token |
 | `--compile-conv` | Kompilasi LFM3 blok konvolusi |
 | `--optimized-attention` | Fuse mendukung proyeksi perhatian pendek |
 | `--upstream-long` | Gunakan generasi upstream untuk perintah LFM3 yang panjang |
+| `--qwen-mtp` / `--no-qwen-mtp` | Aktifkan atau nonaktifkan MTP Qwen3.5 native (otomatis di A18 Pro) |
+| `--qwen-mtp-model` | Direktori kepala MTP lokal atau ID repositori Hugging Face |
 | `--table-rope` / `--no-table-rope` | Cache umum LFM3 posisi putar |
 | `--wire-weights` / `--no-wire-weights` | Pertahankan beban penduduk tetap terhubung |
 | `--stream-interval` | Token dikelompokkan ke dalam setiap potongan yang dialirkan |
+| `--no-webui` | Jangan mulai antarmuka obrolan lokal |
 
 Kunci API diperlukan saat mengikat ke alamat non-loopback.
+
+Di Apple A18 Pro, `--compile-conv` dan `--optimized-attention` aktif secara default. Gunakan bentuk `--no-...`-nya untuk menimpa profil perangkat keras.
+
+Setel `PRISMMLX_WEB_PORT` untuk menimpa port default antarmuka web saat `9134` sudah digunakan.
 
 CLI juga memperlihatkan generasi mentah:
 

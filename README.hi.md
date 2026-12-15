@@ -58,6 +58,9 @@
   <a href="README.he.md">עברית</a>
 </p>
 
+> **नया:** PrismMLX में अब सर्व किए गए मॉडल से सीधे चैट करने के लिए अंतर्निहित WebUI शामिल है। `prism-mlx serve` चलाएँ, फिर स्ट्रीम किए गए उत्तर, Thinking चालू/बंद नियंत्रण और हर उत्तर के नीचे प्रति सेकंड टोकन आँकड़ों के लिए
+> <http://127.0.0.1:9134> खोलें।
+
 PrismMLX समर्थित स्थानीय टेक्स्ट मॉडल के लिए एक MLX अनुमान इंजन है। यह जोड़ती है
 कार्यभार-जागरूक लुकअप अटकलों के साथ सामान्य लक्ष्य डिकोडिंग, वैकल्पिक DFlash
 अटकलें और सटीक लक्ष्य सत्यापन। यह एक OpenAI-संगतता भी प्रदान करता है
@@ -109,16 +112,37 @@ python3.12 -m venv .venv
 
 PrismMLX को वर्तमान में Apple silicon और Python 3.12 पर macOS की आवश्यकता है।
 
-<a id="quick-start"></a>
-## त्वरित शुरुआत
+### अनुकूलित मॉडल
 
-Hugging Face या किसी स्थानीय से किसी भी संगत चेकपॉइंट की सेवा करें
-निर्देशिका. यह उदाहरण प्रोजेक्ट के दौरान उपयोग किए गए प्रकाशित चेकपॉइंट को पिन करता है
-गुणवत्ता मूल्यांकन:
+अनुशंसित सर्व कमांड दिखाने के लिए एक मॉडल चुनें।
+
+<details>
+<summary><b>Qwen3.5 0.8B — नेटिव MTP ड्राफ्टर</b></summary>
+
+Apple A18 Pro पर, PrismMLX 4-बिट Qwen3.5-0.8B चेकपॉइंट को फ़्यूज़ किए गए Qwen MLP प्रोजेक्शन और केवल छिपी अवस्थाओं को संसाधित करने वाली क्वांटाइज़्ड ग्रीडी रीडआउट के साथ सर्व करता है:
+
+```sh
+prism-mlx serve mlx-community/Qwen3.5-0.8B-4bit \
+  --revision da28692b5f139cb0ec58a356b437486b7dac7462 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 4096 \
+  --api-key local
+```
+
+mlx-community चेकपॉइंट में MTP टेंसर नहीं हैं। A18 Pro पर, PrismMLX `guru87/Qwen3.5-0.8B-MTP` से पिन किया गया 39 MiB आधिकारिक हेड अपने आप प्राप्त करता है और mlx-vlm के साझा-KV MTP लूप का उपयोग दो-टोकन सत्यापन ब्लॉकों (एक प्रस्ताव और एक बोनस टोकन) के साथ करता है। अलग-अलग उत्तरों में लंबे ब्लॉक ड्राफ्टर का अधिक काम जोड़ते हैं, जितना वे वापस नहीं पा सकते। स्थानीय या भिन्न Hub हेड के लिए `--qwen-mtp-model` दें, या केवल लक्ष्य डिकोडिंग के लिए `--no-qwen-mtp` का उपयोग करें।
+
+</details>
+
+<details>
+<summary><b>LFM3 1.7B — DFlash ड्राफ्टर और अनुकूलित A18 प्रोफ़ाइल</b></summary>
+
+Apple A18 Pro पर, यह प्रोफ़ाइल कंपाइल्ड कन्वोल्यूशन, फ़्यूज़्ड अटेंशन, अनुकूली लुकअप अनुमान, चुनिंदा DFlash ड्राफ्टिंग, कैश किए गए रोटरी स्थान और वायर्ड वेट सक्षम करती है। पिन किया गया DFlash ड्राफ्टर अपने आप डाउनलोड होता है:
 
 ```sh
 prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
   --host 127.0.0.1 \
   --port 8000 \
   --served-model-name prismmlx/lfm3 \
@@ -130,8 +154,38 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --api-key local
 ```
 
-एक संगत DFlash ड्राफ्टर को इसके साथ सक्षम किया जा सकता है
-`--draft-model /path/to/compatible-drafter`.
+</details>
+
+<a id="quick-start"></a>
+## त्वरित शुरुआत
+
+Hugging Face या किसी स्थानीय से किसी भी संगत चेकपॉइंट की सेवा करें
+निर्देशिका. यह उदाहरण प्रोजेक्ट के दौरान उपयोग किए गए प्रकाशित चेकपॉइंट को पिन करता है
+गुणवत्ता मूल्यांकन:
+
+```sh
+prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --served-model-name prismmlx/lfm3 \
+  --max-model-len 4096 \
+  --compile-conv \
+  --optimized-attention \
+  --table-rope \
+  --upstream-long \
+  --api-key local
+```
+
+यह स्पेक्युलेटिव डिकोडिंग मापों के लिए उपयोग की जाने वाली उच्च-गति कॉन्फ़िगरेशन है। जब `--draft-model` Hugging Face रिपॉज़िटरी ID है, तो PrismMLX स्टार्टअप के दौरान ड्राफ्टर डाउनलोड करता है और उसे लक्ष्य मॉडल के साथ लोड करता है। बाद के स्टार्टअप Hugging Face कैश का पुनः उपयोग करते हैं। `--draft-model` स्थानीय डायरेक्टरी भी स्वीकार करता है, और `--draft-revision` लक्ष्य चेकपॉइंट से अलग Hub शाखा, टैग या कमिट पिन करता है।
+
+इंटरैक्टिव चैट में सामान्य बातचीत पाइपलाइन वाले लक्ष्य डिकोडर पर ही रहती है और दोहराव वाली निरंतरता दिखने के बाद ही लुकअप सत्यापन अपनाती है। कार्यान्वयन, अंकगणित/तर्क, डेटा तुलना और पूर्वानुमेय संरचित-आउटपुट संकेत DFlash ड्राफ्टर का उपयोग कर सकते हैं। इसके संदर्भ और अटेंशन भार लोडिंग के समय 8-बिट affine स्टोरेज में परिवर्तित होते हैं, MLP प्रोजेक्शन 4-बिट स्टोरेज का उपयोग करते हैं, और लक्ष्य मॉडल स्पेक्युलेटिव सत्यापन के दौरान फ़्यूज़्ड ग्रीडी शब्दावली रीडआउट का उपयोग करता है। ये परिवर्तन इंटरैक्टिव विलंब को प्राथमिकता देते हैं और प्रकाशित बेंचमार्क कॉन्फ़िगरेशन को पीछे से नहीं बदलते।
+
+बहु-टर्न चैट मेमोरी में एक सक्रिय लक्ष्य-कैश स्लॉट भी रखती है। जब अगली रेंडर की गई बातचीत कैश किए गए टोकन अनुक्रम से शुरू होती है, तो PrismMLX केवल नए सफ़िक्स को प्रीफ़िल करता है और `cached_tokens` तथा `new_prefill_tokens` के माध्यम से पुनः उपयोग की सूचना देता है। यह आरंभिक बातचीत में पहले टोकन तक का समय घटाता है; कैश सर्वर पुनः आरंभ के पार नहीं रहता।
+
+सर्विंग के साथ <http://127.0.0.1:9134> पर PrismMLX Chat भी शुरू होता है। बंडल किया गया इंटरफ़ेस सर्व किए गए मॉडल का अपने आप उपयोग करता है, उत्तर स्ट्रीम करता है, उन चेकपॉइंटों के लिए Thinking चालू/बंद नियंत्रण शामिल करता है जिनका चैट टेम्पलेट `enable_thinking` समर्थित करता है, और हर सहायक उत्तर के नीचे डिकोड गति दिखाता है। इंटरफ़ेस केवल स्थानीय मशीन से जुड़ता है और मॉडल सर्वर की API कुंजी के माध्यम से प्रॉक्सी करता है। इसे बंद करने के लिए `--no-webui` का उपयोग करें।
 
 प्रत्येक चरण पूरा होने पर स्टार्टअप रिपोर्ट प्रगति करती है:
 
@@ -140,11 +194,14 @@ INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
 INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
 INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "tudor-iustin22/LFM3-1.7B-PrismMLX", "port": 8000, ...}
 INFO 12-13 11:51:43 [hub.py] Resolved model: tudor-iustin22/LFM3-1.7B-PrismMLX@4ac130b...
+INFO 12-13 11:51:43 [hub.py] Resolved drafter: Lottolabs/LFM3-1.7B-DFlash-Drafter@12fd1c5...
 INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (13 shards, 928.0 MiB)
 INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=4096, layers=24, hidden_size=2048
 INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
 INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
 INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [engine.py] Optimization: exact speculative lookup and DFlash enabled
+INFO 12-13 11:51:44 [webui.py] Web interface: http://127.0.0.1:9134 (model: prismmlx/lfm3)
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
 INFO 12-13 11:51:44 [server.py] Application startup complete
@@ -265,18 +322,26 @@ curl http://127.0.0.1:8000/health
 | `--served-model-name` | मॉडल पहचानकर्ता `/v1/models` | द्वारा लौटाया गया
 | `--max-model-len` | संदर्भ सीमा, चेकपॉइंट कॉन्फ़िगरेशन द्वारा सीमित |
 | `--max-num-seqs` | समवर्तीता का अनुरोध करें; वर्तमान में `1` | तक सीमित है
-| `--draft-model` | LFM3 DFlash ड्राफ्टर निर्देशिका |
+| `--draft-model` | LFM3 DFlash ड्राफ्टर: स्थानीय डायरेक्टरी या Hugging Face रिपॉज़िटरी ID |
+| `--draft-revision` | `--draft-model` के लिए Hugging Face शाखा, टैग या कमिट |
 | `--no-speculation` | लुकअप और DFlash अटकलें अक्षम करें |
 | `--prefill-chunk` | प्रीफ़िल खंड के अनुसार शीघ्र टोकन संसाधित |
 | `--pipeline` / `--no-pipeline` | एक-टोकन होस्ट पाइपलाइनिंग को सक्षम या अक्षम करें |
 | `--compile-conv` | LFM3 कनवल्शन ब्लॉक संकलित करें |
 | `--optimized-attention` | फ़्यूज़ समर्थित लघु ध्यान प्रक्षेपण |
 | `--upstream-long` | लंबे LFM3 संकेतों के लिए अपस्ट्रीम जेनरेशन का उपयोग करें |
+| `--qwen-mtp` / `--no-qwen-mtp` | नेटिव Qwen3.5 MTP सक्षम या अक्षम करें (A18 Pro पर स्वतः) |
+| `--qwen-mtp-model` | स्थानीय MTP हेड डायरेक्टरी या Hugging Face रिपॉज़िटरी ID |
 | `--table-rope` / `--no-table-rope` | कैश सामान्य LFM3 रोटरी स्थिति |
 | `--wire-weights` / `--no-wire-weights` | निवासी वज़न को तार-तार करके रखें |
 | `--stream-interval` | प्रत्येक स्ट्रीम किए गए खंड में समूहीकृत टोकन |
+| `--no-webui` | स्थानीय चैट इंटरफ़ेस शुरू न करें |
 
 गैर-लूपबैक पते पर बाइंडिंग करते समय एक एपीआई कुंजी की आवश्यकता होती है।
+
+Apple A18 Pro पर `--compile-conv` और `--optimized-attention` डिफ़ॉल्ट रूप से सक्षम हैं। हार्डवेयर प्रोफ़ाइल को ओवरराइड करने के लिए उनके `--no-...` रूपों का उपयोग करें।
+
+जब `9134` पहले से उपयोग में हो, तो वेब इंटरफ़ेस का डिफ़ॉल्ट पोर्ट बदलने के लिए `PRISMMLX_WEB_PORT` सेट करें।
 
 सीएलआई कच्ची पीढ़ी को भी उजागर करता है:
 

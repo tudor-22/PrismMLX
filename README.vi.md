@@ -58,6 +58,9 @@
   <a href="README.he.md">עברית</a>
 </p>
 
+> **Mới:** PrismMLX hiện có WebUI tích hợp để trò chuyện trực tiếp với mô hình bạn đang phục vụ. Chạy `prism-mlx serve`, rồi mở
+> <http://127.0.0.1:9134> để xem phản hồi được phát trực tuyến, nút bật/tắt Thinking và thống kê token mỗi giây bên dưới mỗi phản hồi.
+
 PrismMLX là công cụ suy luận MLX dành cho các mô hình văn bản cục bộ được hỗ trợ. Nó kết hợp
 giải mã mục tiêu thông thường với suy đoán tra cứu nhận biết khối lượng công việc, tùy chọn DFlash
 suy đoán và xác minh mục tiêu chính xác. Nó cũng cung cấp khả năng tương thích với OpenAI
@@ -109,16 +112,37 @@ python3.12 -m venv .venv
 
 PrismMLX hiện yêu cầu macOS trên Apple silicon và Python 3.12.
 
-<a id="quick-start"></a>
-## Bắt đầu nhanh
+### Các mô hình được tối ưu hóa
 
-Phục vụ bất kỳ điểm kiểm tra LFM3 MLX tương thích nào từ Hugging Face hoặc địa phương
-thư mục. Ví dụ này ghim điểm kiểm tra đã xuất bản được sử dụng trong quá trình thực hiện dự án
-đánh giá chất lượng:
+Chọn một mô hình để mở lệnh phục vụ được đề xuất.
+
+<details>
+<summary><b>Qwen3.5 0.8B — drafter MTP gốc</b></summary>
+
+Trên Apple A18 Pro, PrismMLX phục vụ điểm kiểm tra Qwen3.5-0.8B 4 bit với các phép chiếu Qwen MLP được hợp nhất và phép đọc tham lam lượng tử hóa chỉ xử lý trạng thái ẩn:
+
+```sh
+prism-mlx serve mlx-community/Qwen3.5-0.8B-4bit \
+  --revision da28692b5f139cb0ec58a356b437486b7dac7462 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 4096 \
+  --api-key local
+```
+
+Điểm kiểm tra mlx-community không nhúng tensor MTP. Trên A18 Pro, PrismMLX tự động tải đầu chính thức 39 MiB đã ghim từ `guru87/Qwen3.5-0.8B-MTP` và dùng vòng lặp MTP chia sẻ KV của mlx-vlm với khối xác minh hai token (một đề xuất và một token thưởng). Trên các câu trả lời đa dạng, khối dài hơn tốn nhiều công của drafter hơn phần thu hồi được. Dùng `--qwen-mtp-model` cho đầu cục bộ hoặc từ Hub khác, hoặc `--no-qwen-mtp` để buộc giải mã chỉ bằng mô hình đích.
+
+</details>
+
+<details>
+<summary><b>LFM3 1.7B — drafter DFlash và hồ sơ A18 được tối ưu hóa</b></summary>
+
+Trên Apple A18 Pro, hồ sơ này bật tích chập đã biên dịch, chú ý hợp nhất, suy đoán tra cứu thích ứng, soạn nháp DFlash có chọn lọc, vị trí quay được lưu đệm và trọng số được ghim trong bộ nhớ. Drafter DFlash đã ghim được tải tự động:
 
 ```sh
 prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
   --host 127.0.0.1 \
   --port 8000 \
   --served-model-name prismmlx/lfm3 \
@@ -130,8 +154,38 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --api-key local
 ```
 
-Bạn có thể bật trình soạn thảo DFlash tương thích bằng
-`--draft-model /path/to/compatible-drafter`.
+</details>
+
+<a id="quick-start"></a>
+## Bắt đầu nhanh
+
+Phục vụ bất kỳ điểm kiểm tra LFM3 MLX tương thích nào từ Hugging Face hoặc địa phương
+thư mục. Ví dụ này ghim điểm kiểm tra đã xuất bản được sử dụng trong quá trình thực hiện dự án
+đánh giá chất lượng:
+
+```sh
+prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --served-model-name prismmlx/lfm3 \
+  --max-model-len 4096 \
+  --compile-conv \
+  --optimized-attention \
+  --table-rope \
+  --upstream-long \
+  --api-key local
+```
+
+Đây là cấu hình tốc độ cao dùng cho các phép đo giải mã suy đoán. Khi `--draft-model` là ID kho Hugging Face, PrismMLX tải drafter trong lúc khởi động và nạp nó cùng mô hình đích. Các lần khởi động sau sẽ dùng lại bộ nhớ đệm Hugging Face. `--draft-model` cũng chấp nhận thư mục cục bộ, và `--draft-revision` ghim nhánh, thẻ hoặc commit của Hub độc lập với điểm kiểm tra đích.
+
+Trong trò chuyện tương tác, hội thoại thông thường vẫn dùng bộ giải mã đích có đường ống và chỉ chuyển sang xác minh tra cứu khi xuất hiện phần tiếp tục lặp lại. Các lời nhắc triển khai, số học/suy luận, so sánh dữ liệu và đầu ra có cấu trúc dễ dự đoán có thể dùng drafter DFlash. Trọng số ngữ cảnh và chú ý của nó được chuyển sang lưu trữ affine 8 bit khi nạp, các phép chiếu MLP dùng lưu trữ 4 bit, và mô hình đích dùng phép đọc từ vựng tham lam hợp nhất trong quá trình xác minh suy đoán. Những thay đổi này ưu tiên độ trễ tương tác và không thay đổi hồi tố cấu hình benchmark đã công bố.
+
+Trò chuyện nhiều lượt cũng giữ một vị trí bộ nhớ đệm đích đang hoạt động trong bộ nhớ. Khi cuộc hội thoại kết xuất tiếp theo bắt đầu bằng chuỗi token đã lưu đệm, PrismMLX chỉ điền trước hậu tố mới và báo cáo việc tái sử dụng qua `cached_tokens` và `new_prefill_tokens`. Điều này giảm thời gian đến token đầu tiên trong các cuộc hội thoại đang diễn ra; bộ nhớ đệm không được giữ qua lần khởi động lại máy chủ.
+
+Việc phục vụ cũng khởi chạy PrismMLX Chat tại <http://127.0.0.1:9134>. Giao diện đi kèm tự động dùng mô hình đang phục vụ, phát trực tuyến câu trả lời, có nút bật/tắt Thinking cho các điểm kiểm tra có mẫu trò chuyện hỗ trợ `enable_thinking`, và hiển thị tốc độ giải mã bên dưới mỗi câu trả lời của trợ lý. Giao diện chỉ liên kết với máy cục bộ và chuyển tiếp qua khóa API của máy chủ mô hình. Dùng `--no-webui` để tắt nó.
 
 Khởi động báo cáo tiến độ khi mỗi giai đoạn hoàn thành:
 
@@ -140,11 +194,14 @@ INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
 INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
 INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "tudor-iustin22/LFM3-1.7B-PrismMLX", "port": 8000, ...}
 INFO 12-13 11:51:43 [hub.py] Resolved model: tudor-iustin22/LFM3-1.7B-PrismMLX@4ac130b...
+INFO 12-13 11:51:43 [hub.py] Resolved drafter: Lottolabs/LFM3-1.7B-DFlash-Drafter@12fd1c5...
 INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (13 shards, 928.0 MiB)
 INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=4096, layers=24, hidden_size=2048
 INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
 INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
 INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [engine.py] Optimization: exact speculative lookup and DFlash enabled
+INFO 12-13 11:51:44 [webui.py] Web interface: http://127.0.0.1:9134 (model: prismmlx/lfm3)
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
 INFO 12-13 11:51:44 [server.py] Application startup complete
@@ -265,18 +322,26 @@ curl http://127.0.0.1:8000/health
 | `--served-model-name` | Mã định danh mô hình được trả về bởi `/v1/models` |
 | `--max-model-len` | Giới hạn ngữ cảnh, bị giới hạn bởi cấu hình điểm kiểm tra |
 | `--max-num-seqs` | Yêu cầu đồng thời; hiện bị giới hạn ở `1` |
-| `--draft-model` | LFM3 DFlash thư mục người soạn thảo |
+| `--draft-model` | Drafter DFlash của LFM3: thư mục cục bộ hoặc ID kho Hugging Face |
+| `--draft-revision` | Nhánh, thẻ hoặc commit Hugging Face cho `--draft-model` |
 | `--no-speculation` | Tắt tính năng tra cứu và suy đoán DFlash |
 | `--prefill-chunk` | Mã thông báo nhắc nhở được xử lý trên mỗi đoạn điền trước |
 | `--pipeline` / `--no-pipeline` | Kích hoạt hoặc vô hiệu hóa đường dẫn máy chủ một mã thông báo |
 | `--compile-conv` | Biên dịch LFM3 khối chập |
 | `--optimized-attention` | Fuse hỗ trợ các phép chiếu chú ý ngắn |
 | `--upstream-long` | Sử dụng tính năng tạo ngược dòng cho các lời nhắc LFM3 dài |
+| `--qwen-mtp` / `--no-qwen-mtp` | Bật hoặc tắt MTP gốc của Qwen3.5 (tự động trên A18 Pro) |
+| `--qwen-mtp-model` | Thư mục đầu MTP cục bộ hoặc ID kho Hugging Face |
 | `--table-rope` / `--no-table-rope` | Bộ nhớ đệm chung LFM3 vị trí quay |
 | `--wire-weights` / `--no-wire-weights` | Giữ trọng lượng thường trú có dây |
 | `--stream-interval` | Các mã thông báo được nhóm thành từng đoạn được phát trực tuyến |
+| `--no-webui` | Không khởi chạy giao diện trò chuyện cục bộ |
 
 Cần có khóa API khi liên kết với địa chỉ không vòng lặp.
+
+Trên Apple A18 Pro, `--compile-conv` và `--optimized-attention` được bật theo mặc định. Dùng dạng `--no-...` tương ứng để ghi đè hồ sơ phần cứng.
+
+Đặt `PRISMMLX_WEB_PORT` để ghi đè cổng mặc định của giao diện web khi `9134` đang được sử dụng.
 
 CLI cũng cho thấy thế hệ thô:
 

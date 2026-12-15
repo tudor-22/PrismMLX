@@ -58,6 +58,9 @@
   <a href="README.he.md">עברית</a>
 </p>
 
+> **جديد:** يتضمن PrismMLX الآن واجهة WebUI مدمجة للدردشة المباشرة مع النموذج الذي تخدمه. شغّل `prism-mlx serve`، ثم افتح
+> <http://127.0.0.1:9134> للحصول على ردود متدفقة، وزر تشغيل/إيقاف Thinking، وإحصاءات الرموز في الثانية أسفل كل رد.
+
 PrismMLX هو محرك استدلال MLX لنماذج النص المحلية المدعومة. فهو يجمع
 فك تشفير الهدف العادي مع توقع البحث عن عبء العمل، اختياري DFlash
 المضاربة والتحقق الدقيق من الهدف. كما أنه يوفر متوافق مع OpenAI
@@ -109,16 +112,37 @@ python3.12 -m venv .venv
 
 PrismMLX يتطلب حاليًا macOS على Apple silicon وPython 3.12.
 
-<a id="quick-start"></a>
-## بداية سريعة
+### النماذج المحسّنة
 
-خدمة أي نقطة تفتيش متوافقة LFM3 MLX من Hugging Face أو نقطة تفتيش محلية
-الدليل. يقوم هذا المثال بتثبيت نقطة التحقق المنشورة المستخدمة أثناء المشروع
-تقييم الجودة:
+اختر نموذجًا لعرض أمر الخدمة الموصى به.
+
+<details>
+<summary><b>Qwen3.5 0.8B — مُسوّد MTP أصلي</b></summary>
+
+على Apple A18 Pro، يخدم PrismMLX نقطة تفتيش Qwen3.5-0.8B بأربع بتات مع إسقاطات Qwen MLP مدمجة وقراءة جشعة مكمّمة تعالج الحالات المخفية فقط:
+
+```sh
+prism-mlx serve mlx-community/Qwen3.5-0.8B-4bit \
+  --revision da28692b5f139cb0ec58a356b437486b7dac7462 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 4096 \
+  --api-key local
+```
+
+لا تحتوي نقطة تفتيش mlx-community على موترات MTP. على A18 Pro، ينزّل PrismMLX تلقائيًا الرأس الرسمي المثبّت بحجم 39 MiB من `guru87/Qwen3.5-0.8B-MTP` ويستخدم حلقة MTP ذات KV المشترك من mlx-vlm مع كتل تحقق من رمزين (اقتراح واحد ورمز مكافأة واحد). تضيف الكتل الأطول عملاً أكبر للمُسوّد مما تستعيده في الردود المتنوعة. استخدم `--qwen-mtp-model` لرأس محلي أو من Hub آخر، أو `--no-qwen-mtp` لفرض فك التشفير بالنموذج الهدف فقط.
+
+</details>
+
+<details>
+<summary><b>LFM3 1.7B — مُسوّد DFlash وملف A18 المحسّن</b></summary>
+
+على Apple A18 Pro، يفعّل هذا الملف الالتواءات المترجمة والانتباه المدمج والتخمين التكيفي بالبحث وصياغة DFlash الانتقائية ومواضع التدوير المخزنة والأوزان المثبتة في الذاكرة. يتم تنزيل مُسوّد DFlash المثبّت تلقائيًا:
 
 ```sh
 prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
   --host 127.0.0.1 \
   --port 8000 \
   --served-model-name prismmlx/lfm3 \
@@ -130,8 +154,38 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --api-key local
 ```
 
-يمكن تمكين أداة صياغة DFlash المتوافقة مع
-`--draft-model /path/to/compatible-drafter`.
+</details>
+
+<a id="quick-start"></a>
+## بداية سريعة
+
+خدمة أي نقطة تفتيش متوافقة LFM3 MLX من Hugging Face أو نقطة تفتيش محلية
+الدليل. يقوم هذا المثال بتثبيت نقطة التحقق المنشورة المستخدمة أثناء المشروع
+تقييم الجودة:
+
+```sh
+prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --served-model-name prismmlx/lfm3 \
+  --max-model-len 4096 \
+  --compile-conv \
+  --optimized-attention \
+  --table-rope \
+  --upstream-long \
+  --api-key local
+```
+
+هذا هو الإعداد عالي السرعة المستخدم في قياسات فك التشفير التخميني. عندما يكون `--draft-model` معرّف مستودع Hugging Face، ينزّل PrismMLX المُسوّد أثناء بدء التشغيل ويحمّله إلى جانب النموذج الهدف. تعيد عمليات التشغيل اللاحقة استخدام ذاكرة Hugging Face المؤقتة. يقبل `--draft-model` أيضًا دليلًا محليًا، ويثبّت `--draft-revision` فرعًا أو وسمًا أو التزامًا في Hub بصورة مستقلة عن نقطة تفتيش الهدف.
+
+في الدردشة التفاعلية، تبقى المحادثة العادية على مفكك ترميز الهدف ذي خط الأنابيب ولا تنتقل إلى التحقق بالبحث إلا بعد ظهور استمرار متكرر. يمكن لطلبات التنفيذ والحساب/الاستدلال ومقارنة البيانات والمخرجات المنظمة المتوقعة استخدام مُسوّد DFlash. تُحوَّل أوزان السياق والانتباه إلى تخزين affine بثماني بتات عند التحميل، وتستخدم إسقاطات MLP تخزينًا بأربع بتات، ويستخدم النموذج الهدف قراءة جشعة مدمجة للمفردات أثناء التحقق التخميني. تفضّل هذه التغييرات زمن الاستجابة التفاعلي ولا تغيّر إعداد القياس المنشور بأثر رجعي.
+
+يحتفظ الدردشة متعددة الأدوار أيضًا بفتحة واحدة نشطة لذاكرة الهدف المؤقتة في الذاكرة. عندما تبدأ المحادثة المعروضة التالية بتسلسل الرموز المخزن، يملأ PrismMLX البادئة للاحقة الجديدة فقط ويبلّغ عن إعادة الاستخدام عبر `cached_tokens` و`new_prefill_tokens`. يقلل ذلك الوقت إلى أول رمز في المحادثات القائمة؛ ولا تستمر الذاكرة المؤقتة عبر إعادة تشغيل الخادم.
+
+يبدأ تشغيل الخدمة أيضًا PrismMLX Chat على <http://127.0.0.1:9134>. تستخدم الواجهة المدمجة النموذج المخدوم تلقائيًا، وتبث الردود، وتتضمن زر تشغيل/إيقاف Thinking لنقاط التفتيش التي يدعم قالب الدردشة فيها `enable_thinking`، وتعرض سرعة فك الترميز أسفل كل رد للمساعد. ترتبط الواجهة بالجهاز المحلي فقط وتمرر الطلبات عبر مفتاح API لخادم النماذج. استخدم `--no-webui` لتعطيلها.
 
 تقدم تقارير بدء التشغيل مع اكتمال كل مرحلة:
 
@@ -140,11 +194,14 @@ INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
 INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
 INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "tudor-iustin22/LFM3-1.7B-PrismMLX", "port": 8000, ...}
 INFO 12-13 11:51:43 [hub.py] Resolved model: tudor-iustin22/LFM3-1.7B-PrismMLX@4ac130b...
+INFO 12-13 11:51:43 [hub.py] Resolved drafter: Lottolabs/LFM3-1.7B-DFlash-Drafter@12fd1c5...
 INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (13 shards, 928.0 MiB)
 INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=4096, layers=24, hidden_size=2048
 INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
 INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
 INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [engine.py] Optimization: exact speculative lookup and DFlash enabled
+INFO 12-13 11:51:44 [webui.py] Web interface: http://127.0.0.1:9134 (model: prismmlx/lfm3)
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
 INFO 12-13 11:51:44 [server.py] Application startup complete
@@ -265,18 +322,26 @@ curl http://127.0.0.1:8000/health
 | `--served-model-name` | تم إرجاع معرف النموذج بواسطة `/v1/models` |
 | `--max-model-len` | حد السياق، متوج بتكوين نقطة التفتيش |
 | `--max-num-seqs` | طلب التزامن. يقتصر حاليا على `1` |
-| `--draft-model` | LFM3 DFlash دليل الصياغة |
+| `--draft-model` | مُسوّد DFlash لـ LFM3: دليل محلي أو معرّف مستودع Hugging Face |
+| `--draft-revision` | فرع أو وسم أو التزام Hugging Face الخاص بـ `--draft-model` |
 | `--no-speculation` | تعطيل البحث والمضاربة DFlash |
 | `--prefill-chunk` | تتم معالجة الرموز المميزة لكل قطعة تعبئة مسبقة |
 | `--pipeline` / `--no-pipeline` | تمكين أو تعطيل توجيه المضيف ذو الرمز المميز الواحد |
 | `--compile-conv` | تجميع LFM3 كتل الالتواء |
 | `--optimized-attention` | فيوز مدعم بإسقاطات الانتباه القصيرة |
 | `--upstream-long` | استخدم الجيل الأولي للمطالبات الطويلة LFM3 |
+| `--qwen-mtp` / `--no-qwen-mtp` | تفعيل أو تعطيل MTP الأصلي لـ Qwen3.5 (تلقائي على A18 Pro) |
+| `--qwen-mtp-model` | دليل رأس MTP المحلي أو معرّف مستودع Hugging Face |
 | `--table-rope` / `--no-table-rope` | مخبأ مشترك LFM3 مواقف دوارة |
 | `--wire-weights` / `--no-wire-weights` | احتفظ بالأوزان المقيمة سلكية |
 | `--stream-interval` | الرموز المجمعة في كل قطعة متدفقة |
+| `--no-webui` | عدم بدء واجهة الدردشة المحلية |
 
 مطلوب مفتاح API عند الارتباط بعنوان غير قابل للاسترجاع.
+
+على Apple A18 Pro، يتم تفعيل `--compile-conv` و`--optimized-attention` افتراضيًا. استخدم صيغتَي `--no-...` لتجاوز ملف تعريف الأجهزة.
+
+اضبط `PRISMMLX_WEB_PORT` لتجاوز المنفذ الافتراضي لواجهة الويب عندما يكون `9134` مستخدمًا بالفعل.
 
 يكشف CLI أيضًا عن الجيل الأولي:
 

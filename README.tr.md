@@ -58,6 +58,9 @@
   <a href="README.he.md">עברית</a>
 </p>
 
+> **Yeni:** PrismMLX artık hizmet verdiğiniz modelle doğrudan sohbet etmek için yerleşik bir WebUI içeriyor. `prism-mlx serve` komutunu çalıştırın, ardından akışlı yanıtlar, Thinking açma/kapama denetimi ve her yanıtın altında saniyedeki jeton istatistikleri için
+> <http://127.0.0.1:9134> adresini açın.
+
 PrismMLX, desteklenen yerel metin modellerine yönelik bir MLX çıkarım motorudur. Birleştirir
 iş yüküne duyarlı arama spekülasyonuyla sıradan hedef kod çözme, isteğe bağlı DFlash
 spekülasyon ve kesin hedef doğrulama. Ayrıca OpenAI uyumlu bir
@@ -109,16 +112,37 @@ python3.12 -m venv .venv
 
 PrismMLX şu anda Apple silicon ve Python 3.12'de macOS'ü gerektiriyor.
 
-<a id="quick-start"></a>
-## Hızlı başlangıç
+### Optimize edilmiş modeller
 
-LFM3 MLX numaralı herhangi bir uyumlu kontrol noktasına veya Hugging Face numaralı telefondan hizmet verin
-dizin. Bu örnek, projenin gerçekleştirilmesi sırasında kullanılan yayınlanmış denetim noktasını sabitler.
-kalite değerlendirmesi:
+Önerilen sunum komutunu genişletmek için bir model seçin.
+
+<details>
+<summary><b>Qwen3.5 0.8B — yerel MTP taslak hazırlayıcı</b></summary>
+
+Apple A18 Pro’da PrismMLX, 4 bit Qwen3.5-0.8B kontrol noktasını birleştirilmiş Qwen MLP projeksiyonları ve yalnızca gizli durumları işleyen kuantize açgözlü okuma ile sunar:
+
+```sh
+prism-mlx serve mlx-community/Qwen3.5-0.8B-4bit \
+  --revision da28692b5f139cb0ec58a356b437486b7dac7462 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 4096 \
+  --api-key local
+```
+
+mlx-community kontrol noktası MTP tensörlerini içermez. A18 Pro’da PrismMLX, `guru87/Qwen3.5-0.8B-MTP` deposundaki sabitlenmiş 39 MiB resmi başlığı otomatik indirir ve mlx-vlm’nin paylaşılan KV MTP döngüsünü iki jetonluk doğrulama bloklarıyla (bir öneri ve bir bonus jetonu) kullanır. Daha uzun bloklar çeşitli yanıtlarda taslak hazırlama maliyetini karşılayamaz. Yerel veya farklı bir Hub başlığı için `--qwen-mtp-model`, yalnızca hedef modelle kod çözme için `--no-qwen-mtp` kullanın.
+
+</details>
+
+<details>
+<summary><b>LFM3 1.7B — DFlash taslak hazırlayıcı ve optimize A18 profili</b></summary>
+
+Apple A18 Pro’da bu profil derlenmiş evrişimleri, birleştirilmiş dikkati, uyarlamalı arama spekülasyonunu, seçici DFlash taslaklamayı, önbelleğe alınmış dönme konumlarını ve belleğe sabitlenmiş ağırlıkları etkinleştirir. Sabitlenmiş DFlash taslak hazırlayıcı otomatik olarak indirilir:
 
 ```sh
 prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
   --host 127.0.0.1 \
   --port 8000 \
   --served-model-name prismmlx/lfm3 \
@@ -130,8 +154,38 @@ prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
   --api-key local
 ```
 
-Uyumlu bir DFlash taslak hazırlayıcı şu şekilde etkinleştirilebilir:
-`--draft-model /path/to/compatible-drafter`.
+</details>
+
+<a id="quick-start"></a>
+## Hızlı başlangıç
+
+LFM3 MLX numaralı herhangi bir uyumlu kontrol noktasına veya Hugging Face numaralı telefondan hizmet verin
+dizin. Bu örnek, projenin gerçekleştirilmesi sırasında kullanılan yayınlanmış denetim noktasını sabitler.
+kalite değerlendirmesi:
+
+```sh
+prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --served-model-name prismmlx/lfm3 \
+  --max-model-len 4096 \
+  --compile-conv \
+  --optimized-attention \
+  --table-rope \
+  --upstream-long \
+  --api-key local
+```
+
+Bu, spekülatif kod çözme ölçümlerinde kullanılan yüksek hızlı yapılandırmadır. `--draft-model` bir Hugging Face depo kimliği olduğunda PrismMLX taslak hazırlayıcıyı başlangıçta indirir ve hedef modelle birlikte yükler. Sonraki başlatmalar Hugging Face önbelleğini yeniden kullanır. `--draft-model` yerel bir dizini de kabul eder ve `--draft-revision`, hedef kontrol noktasından bağımsız olarak bir Hub dalını, etiketini veya commit’ini sabitler.
+
+Etkileşimli sohbette sıradan konuşma ardışık düzenli hedef kod çözücüde kalır ve yalnızca tekrarlanan bir devam algılandıktan sonra arama doğrulamasına uyarlanır. Uygulama, aritmetik/akıl yürütme, veri karşılaştırma ve öngörülebilir yapılandırılmış çıktı istemleri DFlash taslak hazırlayıcıyı kullanabilir. Bağlam ve dikkat ağırlıkları yükleme sırasında 8 bit affine depolamaya dönüştürülür, MLP projeksiyonları 4 bit depolama kullanır ve hedef model spekülatif doğrulama sırasında birleştirilmiş açgözlü sözlük okuması kullanır. Bu değişiklikler etkileşimli gecikmeyi önceliklendirir ve yayımlanmış kıyaslama yapılandırmasını geriye dönük değiştirmez.
+
+Çok turlu sohbet ayrıca bellekte etkin bir hedef önbellek yuvası saklar. Sonraki işlenen konuşma önbelleğe alınmış jeton dizisiyle başladığında PrismMLX yalnızca yeni soneki önceden doldurur ve yeniden kullanımı `cached_tokens` ve `new_prefill_tokens` ile bildirir. Bu, başlamış konuşmalarda ilk jeton süresini azaltır; önbellek sunucu yeniden başlatmaları arasında korunmaz.
+
+Sunum başlatıldığında PrismMLX Chat da <http://127.0.0.1:9134> adresinde başlar. Dahili arayüz hizmet verilen modeli otomatik kullanır, yanıtları akış halinde gönderir, sohbet şablonu `enable_thinking` destekleyen kontrol noktaları için Thinking açma/kapama denetimi içerir ve her asistan yanıtının altında kod çözme hızını gösterir. Arayüz yalnızca yerel makineye bağlanır ve model sunucusunun API anahtarı üzerinden vekillik yapar. Devre dışı bırakmak için `--no-webui` kullanın.
 
 Başlangıç raporları, her aşama tamamlandığında ilerleme kaydeder:
 
@@ -140,11 +194,14 @@ INFO 12-13 11:51:43 [api_server.py] PrismMLX API server version 0.1.0
 INFO 12-13 11:51:43 [platform.py] Runtime: Python 3.12, MLX 0.32.5, mlx-vlm 0.8.4, arm64
 INFO 12-13 11:51:43 [cli_args.py] Launch configuration: {"model": "tudor-iustin22/LFM3-1.7B-PrismMLX", "port": 8000, ...}
 INFO 12-13 11:51:43 [hub.py] Resolved model: tudor-iustin22/LFM3-1.7B-PrismMLX@4ac130b...
+INFO 12-13 11:51:43 [hub.py] Resolved drafter: Lottolabs/LFM3-1.7B-DFlash-Drafter@12fd1c5...
 INFO 12-13 11:51:43 [weight_utils.py] Using model weights format ['*.safetensors'] (13 shards, 928.0 MiB)
 INFO 12-13 11:51:44 [config.py] Model configuration: type=lfm3, max_model_len=4096, layers=24, hidden_size=2048
 INFO 12-13 11:51:44 [loader.py] Model loading and initialization took 1.86 seconds
 INFO 12-13 11:51:44 [memory.py] Model memory: 932.0 MiB resident, 961.7 MiB MLX peak
 INFO 12-13 11:51:44 [engine.py] Optimization: 24 layers use fused feed-forward projections
+INFO 12-13 11:51:44 [engine.py] Optimization: exact speculative lookup and DFlash enabled
+INFO 12-13 11:51:44 [webui.py] Web interface: http://127.0.0.1:9134 (model: prismmlx/lfm3)
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/chat/completions
 INFO 12-13 11:51:44 [router.py] Route: POST /v1/completions
 INFO 12-13 11:51:44 [server.py] Application startup complete
@@ -265,18 +322,26 @@ curl http://127.0.0.1:8000/health
 | `--served-model-name` | `/v1/models` tarafından döndürülen model tanımlayıcı |
 | `--max-model-len` | Denetim noktası yapılandırmasıyla sınırlanan bağlam sınırı |
 | `--max-num-seqs` | Eşzamanlılık isteyin; şu anda `1` ile sınırlıdır |
-| `--draft-model` | LFM3 DFlash taslak hazırlayıcı rehberi |
+| `--draft-model` | LFM3 DFlash taslak hazırlayıcı: yerel dizin veya Hugging Face depo kimliği |
+| `--draft-revision` | `--draft-model` için Hugging Face dalı, etiketi veya commit’i |
 | `--no-speculation` | Aramayı ve DFlash spekülasyonunu devre dışı bırak |
 | `--prefill-chunk` | Ön doldurma öbeği başına işlenen bilgi istemi belirteçleri |
 | `--pipeline` / `--no-pipeline` | Tek belirteçli ana makine ardışık düzenini etkinleştirme veya devre dışı bırakma |
 | `--compile-conv` | LFM3 evrişim bloğunu derleyin |
 | `--optimized-attention` | Sigorta destekli kısa dikkat projeksiyonları |
 | `--upstream-long` | Uzun LFM3 istemleri için yukarı akış oluşturmayı kullanın |
+| `--qwen-mtp` / `--no-qwen-mtp` | Yerel Qwen3.5 MTP’yi etkinleştir veya devre dışı bırak (A18 Pro’da otomatik) |
+| `--qwen-mtp-model` | Yerel MTP başlık dizini veya Hugging Face depo kimliği |
 | `--table-rope` / `--no-table-rope` | Önbellek ortak LFM3 döner konumlar |
 | `--wire-weights` / `--no-wire-weights` | Hasta ağırlıklarını kablolu tutun |
 | `--stream-interval` | Akış halindeki her bir öbek halinde gruplandırılmış jetonlar |
+| `--no-webui` | Yerel sohbet arayüzünü başlatma |
 
 Geridöngü olmayan bir adrese bağlanırken bir API anahtarı gereklidir.
+
+Apple A18 Pro’da `--compile-conv` ve `--optimized-attention` varsayılan olarak etkindir. Donanım profilini geçersiz kılmak için `--no-...` biçimlerini kullanın.
+
+`9134` zaten kullanılıyorsa web arayüzünün varsayılan bağlantı noktasını değiştirmek için `PRISMMLX_WEB_PORT` değerini ayarlayın.
 
 CLI ayrıca ham üretimi de ortaya çıkarır:
 
