@@ -114,6 +114,59 @@ python3.12 -m venv .venv
 
 PrismMLX currently requires macOS on Apple silicon and Python 3.12.
 
+### Optimized models
+
+Select a model to expand its recommended serving command.
+
+<details>
+<summary><b>Qwen3.5 0.8B — native MTP drafter</b></summary>
+
+On Apple A18 Pro, PrismMLX serves the 4-bit Qwen3.5-0.8B checkpoint with fused
+Qwen MLP projections and a hidden-only quantized greedy readout:
+
+```sh
+prism-mlx serve mlx-community/Qwen3.5-0.8B-4bit \
+  --revision da28692b5f139cb0ec58a356b437486b7dac7462 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 4096 \
+  --api-key local
+```
+
+The mlx-community checkpoint does not embed MTP tensors. On A18 Pro, PrismMLX
+automatically fetches the pinned 39 MiB official head from
+`guru87/Qwen3.5-0.8B-MTP` and uses mlx-vlm's shared-KV MTP loop with two-token
+verification blocks (one proposal plus one bonus token). Blocks longer than
+that cost more drafter work than they recover on varied replies. Provide
+`--qwen-mtp-model` for a local or different Hub head, or use `--no-qwen-mtp`
+to force target-only decoding.
+
+</details>
+
+<details>
+<summary><b>LFM3 1.7B — DFlash drafter and optimized A18 profile</b></summary>
+
+On Apple A18 Pro, this profile enables compiled convolutions, fused attention,
+adaptive lookup speculation, selective DFlash drafting, cached rotary
+positions and wired weights. The pinned DFlash drafter downloads automatically:
+
+```sh
+prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
+  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
+  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
+  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --served-model-name prismmlx/lfm3 \
+  --max-model-len 4096 \
+  --compile-conv \
+  --optimized-attention \
+  --table-rope \
+  --upstream-long \
+  --api-key local
+```
+
+</details>
+
 <a id="quick-start"></a>
 ## Quick start
 
@@ -335,59 +388,6 @@ The CLI also exposes raw generation:
   --fuse-ffn \
   --table-rope
 ```
-
-### Optimized models
-
-Select a model to expand its recommended serving command.
-
-<details>
-<summary><b>Qwen3.5 0.8B — native MTP drafter</b></summary>
-
-On Apple A18 Pro, PrismMLX serves the 4-bit Qwen3.5-0.8B checkpoint with fused
-Qwen MLP projections and a hidden-only quantized greedy readout:
-
-```sh
-prism-mlx serve mlx-community/Qwen3.5-0.8B-4bit \
-  --revision da28692b5f139cb0ec58a356b437486b7dac7462 \
-  --served-model-name qwen3.5-0.8b \
-  --max-model-len 4096 \
-  --api-key local
-```
-
-The mlx-community checkpoint does not embed MTP tensors. On A18 Pro, PrismMLX
-automatically fetches the pinned 39 MiB official head from
-`guru87/Qwen3.5-0.8B-MTP` and uses mlx-vlm's shared-KV MTP loop with two-token
-verification blocks (one proposal plus one bonus token). Blocks longer than
-that cost more drafter work than they recover on varied replies. Provide
-`--qwen-mtp-model` for a local or different Hub head, or use `--no-qwen-mtp`
-to force target-only decoding.
-
-</details>
-
-<details>
-<summary><b>LFM3 1.7B — DFlash drafter and optimized A18 profile</b></summary>
-
-On Apple A18 Pro, this profile enables compiled convolutions, fused attention,
-adaptive lookup speculation, selective DFlash drafting, cached rotary
-positions and wired weights. The pinned DFlash drafter downloads automatically:
-
-```sh
-prism-mlx serve tudor-iustin22/LFM3-1.7B-PrismMLX \
-  --revision 4ac130b4d7f7f4e0d1bf2d96730d742c262453d9 \
-  --draft-model Lottolabs/LFM3-1.7B-DFlash-Drafter \
-  --draft-revision 12fd1c5b851d49b0b474ca60d52e79d8db912fff \
-  --host 127.0.0.1 \
-  --port 8000 \
-  --served-model-name prismmlx/lfm3 \
-  --max-model-len 4096 \
-  --compile-conv \
-  --optimized-attention \
-  --table-rope \
-  --upstream-long \
-  --api-key local
-```
-
-</details>
 
 <a id="models"></a>
 ## Models
