@@ -1,8 +1,68 @@
 """Exact greedy Qwen verification against single-position MLX target steps."""
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 import mlx.core as mx
 from mlx_vlm.speculative import load_drafter
+
+
+def _load_qwen_mtp(root, target_path, draft_path=None):
+    if draft_path is None:
+        draft, _ = load_drafter(str(target_path), kind="mtp")
+        return draft
+    draft_path = Path(draft_path)
+    if (draft_path / "config.json").is_file():
+        draft, _ = load_drafter(str(draft_path), kind="mtp")
+        return draft
+    head = draft_path / "mtp.safetensors"
+    if not head.is_file():
+        raise FileNotFoundError("MTP drafter has no config.json or mtp.safetensors")
+    with TemporaryDirectory(prefix="prismmlx-qwen-mtp-") as directory:
+        view = Path(directory)
+        shutil.copyfile(Path(target_path) / "config.json", view / "config.json")
+        (view / "mtp.safetensors").symlink_to(head.resolve())
+        draft, _ = load_drafter(str(view), kind="mtp")
+    return draft
+
+
+def make_native_mtp_generator(root, path, *, prefill_step_size=256,
+                              draft_path=None, block_size=2):
+    """Use mlx-vlm's optimized shared-KV MTP loop for Qwen3.5 text."""
+    from mlx_vlm.generate.ar import generate_step
+
+    draft = _load_qwen_mtp(root, path, draft_path)
+
+    def generate(ids, limit, stops):
+        if limit <= 0:
+            return
+        steps = generate_step(
+            mx.array([ids]),
+            root,
+            None,
+            None,
+            max_tokens=limit,
+            temperature=0,
+            repetition_penalty=1.0,
+            draft_model=draft,
+            draft_kind="mtp",
+            # A two-token block verifies one proposal plus its bonus token.
+            # Longer blocks add more drafter work than they recover on the
+            # short, varied replies served by the chat UI.
+            draft_block_size=block_size,
+            prefill_step_size=prefill_step_size,
+        )
+        try:
+            for token, _ in steps:
+                value = int(token)
+                if value in stops:
+                    return
+                yield value
+        finally:
+            steps.close()
+
+    return generate
 
 
 

@@ -48,9 +48,9 @@ def fuse_feed_forward(model, *, compiled_gate=False):
 
 
 def fuse_greedy_argmax(model):
-    """Select LFM3's next token without materializing the vocabulary logits."""
-    if model.model_type != "lfm3":
-        raise ValueError("fused greedy argmax requires LFM3")
+    """Select the next token without materializing vocabulary logits."""
+    if model.model_type not in {"lfm3", "qwen3_5_text"}:
+        raise ValueError("fused greedy argmax requires LFM3 or Qwen3.5 text")
     embedding = model.model.embed_tokens
     if not isinstance(embedding, nn.QuantizedEmbedding):
         return False
@@ -66,7 +66,16 @@ def fuse_greedy_argmax(model):
                 embedding.as_linear(hidden).argmax(-1).reshape(-1))
 
     def step(token, cache):
-        hidden = model.model(token.reshape(1, 1), cache=cache)
+        if model.model_type == "qwen3_5_text":
+            out = model(
+                token.reshape(1, 1),
+                cache=cache,
+                return_hidden=True,
+                skip_logits=True,
+            )
+            hidden = out.hidden_states[-1][:, -1]
+        else:
+            hidden = model.model(token.reshape(1, 1), cache=cache)
         return argmax(hidden)
 
     model.greedy_argmax = argmax

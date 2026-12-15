@@ -31,13 +31,23 @@ def generate(model, ids, limit, eos, chunk_size=256, pipeline=False, decode_chun
                 token = greedy_argmax(last) if greedy_argmax is not None else None
                 if token is None:
                     logits = model.model.embed_tokens.as_linear(last)
+        elif model.model_type == "qwen3_5_text" and greedy_argmax is not None:
+            out = model(
+                x,
+                cache=cache,
+                return_hidden=True,
+                skip_logits=True,
+            )
+            last = out.hidden_states[-1][:, -1]
+            if offset + chunk_size >= len(ids):
+                token = greedy_argmax(last)
         else:
             logits = model(x, cache=cache, logits_to_keep=1).logits[:, -1]
             last = logits
         mx.eval(last, [c.state for c in cache])
     if greedy_argmax is None:
         token = logits.argmax(-1)
-    elif model.model_type != "lfm3":
+    elif token is None:
         token = greedy_argmax(logits)
 
     fast_step = getattr(model, "greedy_decode_step", None)

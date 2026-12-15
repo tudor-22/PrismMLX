@@ -40,6 +40,9 @@ from mlx_engine.projections import (
     cache_rotary_tables, fuse_feed_forward, fuse_greedy_argmax, use_native_rotary,
 )
 
+DEFAULT_QWEN_08B_MTP_REPO = "guru87/Qwen3.5-0.8B-MTP"
+DEFAULT_QWEN_08B_MTP_REVISION = "d9306366985d458b2a2ec1cf1d9b584b27be26b4"
+
 
 def _package_version(name):
     try:
@@ -63,7 +66,8 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
           qwen_adaptive=True, qwen_adaptive_policy="immediate",
           host="127.0.0.1", api_key=None, served_model_name=None,
           max_model_len=None, startup_log=True, model_label=None, launch_args=None,
-          web_ui=True, web_port=None, web_host="127.0.0.1", drafter_label=None):
+          web_ui=True, web_port=None, web_host="127.0.0.1", drafter_label=None,
+          auto_qwen_mtp=False, qwen_mtp_path=None):
     def log(message, source="engine.py"):
         if startup_log:
             stamp = datetime.now(timezone.utc).strftime("%m-%d %H:%M:%S")
@@ -127,19 +131,57 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
     model = text_executor(root)
     progress.update(10)
     progress.set_description_str("Loading PrismMLX · preparing executor")
-    if root.model_type == "lfm3_omni":
+    if config["model_type"] == "lfm3_omni":
         # The raw-completion server only consumes text. Release the unused towers
         # and packing temporaries before wiring the single resident decoder.
         root = model
         mx.clear_cache()
+    qwen_speculative = False
+    mtp_generate = None
     if qwen_mtp or block:
-        from mlx_engine.qwen_verifier import make_block_generator, make_mtp_generator
+        from mlx_engine.qwen_verifier import (
+            make_block_generator,
+            make_native_mtp_generator,
+        )
+        if config["model_type"] != "qwen3_5_text":
+            raise ValueError("Qwen MTP requires a Qwen3.5 text model")
+        qwen_speculative = True
         mtp_generate = ((make_block_generator(
             root, path, fast_readout=fast_readout, depth=qwen_depth,
             adaptive_depth=qwen_adaptive, adaptive_policy=qwen_adaptive_policy))
                         if block else
-                        make_mtp_generator(root, path, fast_readout=fast_readout,
-                                           depth=qwen_depth))
+                        make_native_mtp_generator(
+                            root, path, prefill_step_size=chunk_size,
+                            draft_path=qwen_mtp_path))
+    elif auto_qwen_mtp and config["model_type"] == "qwen3_5_text":
+        try:
+            from mlx_engine.qwen_verifier import make_native_mtp_generator
+            mtp_generate = make_native_mtp_generator(
+                root, path, prefill_step_size=chunk_size)
+            qwen_speculative = True
+        except (FileNotFoundError, KeyError, ValueError) as error:
+            mtp_generate = None
+            if int(config.get("hidden_size", 0)) == 1024:
+                try:
+                    automatic_path = resolve_model(
+                        DEFAULT_QWEN_08B_MTP_REPO,
+                        DEFAULT_QWEN_08B_MTP_REVISION,
+                    )
+                    mtp_generate = make_native_mtp_generator(
+                        root, path, prefill_step_size=chunk_size,
+                        draft_path=automatic_path)
+                    qwen_speculative = True
+                    log(
+                        f"Resolved native Qwen MTP head: "
+                        f"{DEFAULT_QWEN_08B_MTP_REPO}@{DEFAULT_QWEN_08B_MTP_REVISION[:12]}",
+                        source="hub.py",
+                    )
+                except (OSError, ValueError) as automatic_error:
+                    log(f"Qwen MTP unavailable; using target decoding: {automatic_error}")
+            else:
+                log(f"Qwen MTP unavailable; using target decoding: {error}")
+    if qwen_speculative:
+        mx.set_cache_limit(128 * 1024**2)
     tokenizer = Tokenizer.from_file(str(path / "tokenizer.json"))
     chat_tokenizer = load_tokenizer(path)
     progress.update(10)
@@ -147,22 +189,26 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
     model_name = served_model_name or path.name
     eos = config["eos_token_id"]
     stops = {eos} if isinstance(eos, int) else set(eos)
-    fused = fuse_feed_forward(model) if config["model_type"] == "lfm3" or fuse_qwen else 0
-    if compile_conv:
+    is_lfm = config["model_type"] == "lfm3"
+    qwen_profile = config["model_type"] == "qwen3_5_text" and optimized_attention
+    fused = fuse_feed_forward(model) if is_lfm or fuse_qwen or qwen_profile else 0
+    if compile_conv and is_lfm:
         fuse_decode_convolutions(model)
-    elif metal_conv:
+    elif metal_conv and is_lfm:
         fuse_decode_convolutions(model)
-    if native_rope:
+    if native_rope and is_lfm:
         use_native_rotary(model)
-    elif table_rope:
+    elif table_rope and is_lfm:
         cache_rotary_tables(model)
-    if compile_conv:
+    if compile_conv and is_lfm:
         compiled = compile_conv_layers(model)
     else:
         compiled = 0
-    greedy_head = fuse_greedy_argmax(model) if fused_head else False
+    greedy_head = fuse_greedy_argmax(model) if (
+        fused_head or (qwen_profile and model.model_type == "qwen3_5_text")
+    ) else False
     draft = (Lfm3BlockDraft(dflash_path, model)
-             if dflash_path is not None and root.model_type == "lfm3" else None)
+             if dflash_path is not None and is_lfm else None)
     if draft is not None and not greedy_head:
         greedy_head = fuse_greedy_argmax(model)
     progress.update(15)
@@ -196,18 +242,20 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
     )
     if fused:
         log(f"Optimization: {fused} layers use fused feed-forward projections")
-    if compile_conv:
+    if compile_conv and is_lfm:
         log(f"Optimization: {compiled} convolution layers compiled")
     elif metal_conv:
         log("Optimization: LFM3 Metal convolution path enabled")
-    if table_rope:
+    if table_rope and is_lfm:
         log("Optimization: common rotary positions cached")
     if native_rope:
         log("Optimization: native rotary layout enabled")
     if pipeline:
         log("Optimization: one-token host pipeline enabled")
-    if optimized_attention:
+    if optimized_attention and is_lfm:
         log("Optimization: short-attention projections fused")
+    elif qwen_profile:
+        log("Optimization: Qwen3.5 A18 profile enabled")
     if greedy_head:
         log("Optimization: fused greedy vocabulary readout")
     if draft is not None and draft.linear_bits is not None:
@@ -220,6 +268,8 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
             )
     if upstream_long:
         log("Optimization: long-prompt generation path enabled")
+    if qwen_speculative:
+        log("Optimization: native Qwen MTP shared-KV drafter enabled")
     if draft is not None:
         log("Optimization: exact speculative lookup and DFlash enabled")
     log(f"Model ready: {model_name}", source="engine.py")
@@ -390,14 +440,14 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
                     cached_match = (previous_cache, previous_tokens)
             use_upstream = (
                 upstream_long
-                and root.model_type == "lfm3"
-                and not (qwen_mtp or block)
+                and is_lfm
+                and not qwen_speculative
                 and len(ids) >= 256
                 and cached_match is None
             )
             cache_eligible = (
                 model.model_type == "lfm3"
-                and not (qwen_mtp or block or use_speculation or use_upstream)
+                and not (qwen_speculative or use_speculation or use_upstream)
             )
             generation_cache = None
             cached_prefix = ()
@@ -409,7 +459,7 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
                     generation_cache, cached_prefix = cached_match
                     input_ids = ids[len(cached_prefix):]
             reused_tokens = len(ids) - len(input_ids)
-            stream = (mtp_generate(ids, limit, stops) if qwen_mtp or block else
+            stream = (mtp_generate(ids, limit, stops) if qwen_speculative else
                       generate_speculative(
                           model, draft, ids, limit, stops,
                           optimized_attention=optimized_attention,

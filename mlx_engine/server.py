@@ -42,6 +42,14 @@ def main(argv=None):
         default=a18_profile,
         help="fuse short attention projections (default: on for Apple A18 Pro)")
     parser.add_argument("--upstream-long", action="store_true")
+    parser.add_argument(
+        "--qwen-mtp",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="use the native Qwen3.5 MTP drafter (auto on Apple A18 Pro)")
+    parser.add_argument(
+        "--qwen-mtp-model",
+        help="local MTP head directory or Hugging Face repository ID")
     parser.add_argument("--table-rope", action=argparse.BooleanOptionalAction,
                         default=True)
     parser.add_argument("--wire-weights", action=argparse.BooleanOptionalAction,
@@ -58,6 +66,8 @@ def main(argv=None):
         parser.error("--api-key is required for non-loopback binding")
     if args.draft_revision and (args.no_speculation or not args.draft_model):
         parser.error("--draft-revision requires --draft-model and speculation")
+    if args.qwen_mtp_model and args.qwen_mtp is False:
+        parser.error("--qwen-mtp-model conflicts with --no-qwen-mtp")
     try:
         model_path = resolve_model(args.model, args.revision)
     except ValueError as error:
@@ -74,6 +84,14 @@ def main(argv=None):
             parser.error(message)
         draft_label = (f"{args.draft_model}@{args.draft_revision}"
                        if args.draft_revision is not None else args.draft_model)
+    qwen_mtp_path = None
+    if args.qwen_mtp_model:
+        try:
+            qwen_mtp_path = resolve_model(args.qwen_mtp_model)
+        except ValueError as error:
+            parser.error(str(error))
+    qwen_mtp = bool(args.qwen_mtp or qwen_mtp_path)
+    auto_qwen_mtp = args.qwen_mtp is None and qwen_mtp_path is None and a18_profile
     launch_args = {
         "model": args.model,
         "revision": args.revision,
@@ -88,6 +106,9 @@ def main(argv=None):
         "optimized_attention": args.optimized_attention,
         "table_rope": args.table_rope,
         "upstream_long": args.upstream_long,
+        "qwen_mtp": args.qwen_mtp,
+        "qwen_mtp_model": args.qwen_mtp_model,
+        "auto_qwen_mtp": auto_qwen_mtp,
         "wire_weights": args.wire_weights,
         "pipeline": args.pipeline,
         "web_ui": not args.no_webui,
@@ -108,6 +129,9 @@ def main(argv=None):
         wire_weights=args.wire_weights,
         stream_batch=args.stream_interval,
         optimized_attention=args.optimized_attention,
+        qwen_mtp=qwen_mtp,
+        auto_qwen_mtp=auto_qwen_mtp,
+        qwen_mtp_path=qwen_mtp_path,
         host=args.host,
         api_key=args.api_key,
         served_model_name=args.served_model_name,

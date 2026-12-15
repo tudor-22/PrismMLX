@@ -25,12 +25,14 @@ class HardwareProfileTests(unittest.TestCase):
         options = self._served_options(True)
         self.assertTrue(options["compile_conv"])
         self.assertTrue(options["optimized_attention"])
+        self.assertTrue(options["auto_qwen_mtp"])
         self.assertEqual(options["launch_args"]["hardware_profile"], "a18-pro")
 
     def test_other_hardware_keeps_previous_defaults(self):
         options = self._served_options(False)
         self.assertFalse(options["compile_conv"])
         self.assertFalse(options["optimized_attention"])
+        self.assertFalse(options["auto_qwen_mtp"])
         self.assertEqual(options["launch_args"]["hardware_profile"], "default")
 
     def test_a18_defaults_can_be_disabled(self):

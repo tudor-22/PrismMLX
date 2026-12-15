@@ -16,7 +16,10 @@ def load_checkpoint(path):
     if family == "lfm3" and config.get("tie_word_embeddings"):
         text = config
     elif family == "qwen3_5" and config.get("text_config", {}).get("model_type") == "qwen3_5_text":
-        text = config["text_config"]
+        text = dict(config["text_config"])
+        for key in ("quantization", "quantization_config"):
+            if key in config and key not in text:
+                text[key] = config[key]
         if not config.get("vision_config") and config.get("mlx_lm_extra_tensors", {}).get("mtp_file"):
             # This text-target pack contains a converted target and a separate draft.
             # Select mlx-vlm's text-only implementation and expose only the indexed target.
@@ -54,7 +57,8 @@ def load_text_model(path):
 
 
 def text_executor(root):
-    if root.model_type == "lfm3_omni":
+    model_type = getattr(root, "model_type", None)
+    if model_type == "lfm3_omni":
         from .convolution import fuse_decode_convolutions
         from .projections import cache_rotary_tables, fuse_feed_forward
 
@@ -64,4 +68,4 @@ def text_executor(root):
         fuse_decode_convolutions(model)
         return model
     # Composite Gemma delegates per-layer prompt inputs to the upstream generator.
-    return root if root.model_type == "gemma4" else root.language_model
+    return root if model_type == "gemma4" else root.language_model

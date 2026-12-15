@@ -77,3 +77,33 @@ Later serving changes are kept separate from the recorded maximum above:
 
 These changes improve selected interactive paths without changing the retained
 50-request benchmark records or the 199.43 tokens/s historical maximum.
+
+## Qwen3.5-0.8B on Apple A18 Pro
+
+Measured on 15 December 2026 on the same Apple A18 Pro with MLX 0.32.5 and
+eight GiB unified memory. Five raw text prompts were generated greedily to 64
+tokens after warm-up. Each engine served three cold-started HTTP runs in rotated
+order, for 15 measured requests per engine:
+
+| Runtime | Decode tokens/s | Wall time | Mean TTFT |
+|---|---:|---:|---:|
+| PrismMLX Q4 target-only | 97.74 | 0.680 s | 0.032 s |
+| PrismMLX Q4 + two-token native MTP | **116.65** | **0.573 s** | **0.031 s** |
+| Ollama `qwen3.5:0.8b` MXFP8 | 43.96 | 1.560 s | 0.123 s |
+
+PrismMLX used the public mlx-community 4-bit target and the official MTP head
+from `guru87/Qwen3.5-0.8B-MTP`. Ollama used its 852.88M-parameter MXFP8 MLX
+runner build, so the two checkpoints are not byte-identical quantizations.
+
+The two-token block verifies one MTP proposal and one bonus token. In a sweep
+of fixed prompt-length runs, two-token blocks were faster than three-, four- and
+five-token blocks: longer drafts spent more work on proposals that were not
+accepted. The previous three-token profile reached 108.45 tokens/s in its own
+run; the current two-token default reached 116.65 tokens/s here.
+
+MTP increased decode throughput by 19.4% and reduced total response time by
+15.7% versus the already optimized PrismMLX target. PrismMLX MTP was 2.65×
+faster than Ollama in decode rate and 2.72× faster in wall time. Speculative
+execution changes floating-point accumulation order, so the fused path can
+change near-tied tokens on some prompts; it should not be described as
+bit-identical to target-only decoding on every prompt.
