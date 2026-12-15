@@ -128,6 +128,7 @@ class WebUITests(unittest.TestCase):
         self.assertEqual(upstream["payload"]["model"], "prismmlx/test-model")
         self.assertTrue(upstream["payload"]["chat_template_kwargs"]["enable_thinking"])
         self.assertEqual(upstream["payload"]["temperature"], 0)
+        self.assertNotIn("repetition_penalty", upstream["payload"])
         self.assertTrue(upstream["payload"]["stream"])
         self.assertNotIn("max_tokens", upstream["payload"])
 

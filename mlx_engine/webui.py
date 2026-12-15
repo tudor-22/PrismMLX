@@ -243,7 +243,6 @@ class _WebHandler(BaseHTTPRequestHandler):
             "model": self.web_ui.model_name,
             "messages": messages,
             "temperature": 0,
-            "repetition_penalty": 1,
             "stream": True,
             "stream_options": {"include_usage": True},
             "chat_template_kwargs": {"enable_thinking": thinking},

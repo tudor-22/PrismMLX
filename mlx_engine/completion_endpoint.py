@@ -42,6 +42,8 @@ from mlx_engine.projections import (
 
 DEFAULT_QWEN_08B_MTP_REPO = "guru87/Qwen3.5-0.8B-MTP"
 DEFAULT_QWEN_08B_MTP_REVISION = "d9306366985d458b2a2ec1cf1d9b584b27be26b4"
+DEFAULT_QWEN_CHAT_REPETITION_PENALTY = 1.08
+QWEN_REPETITION_CONTEXT_SIZE = 64
 
 
 def _package_version(name):
@@ -57,6 +59,29 @@ def _format_bytes(value):
     if value >= 1024**2:
         return f"{value / 1024**2:.1f} MiB"
     return f"{value / 1024:.1f} KiB"
+
+
+def generation_controls(data, *, is_chat, is_qwen):
+    """Validate deterministic decoding and choose the model-safe chat penalty."""
+    temperature = data.get("temperature", 0)
+    if isinstance(temperature, bool) or temperature != 0:
+        raise ValueError("requires greedy generation")
+
+    repetition_penalty = data.get("repetition_penalty")
+    if repetition_penalty is None:
+        repetition_penalty = (
+            DEFAULT_QWEN_CHAT_REPETITION_PENALTY
+            if is_chat and is_qwen else 1.0
+        )
+    if (
+        isinstance(repetition_penalty, bool)
+        or not isinstance(repetition_penalty, (int, float))
+        or not 1.0 <= float(repetition_penalty) <= 2.0
+    ):
+        raise ValueError("repetition_penalty must be between 1 and 2")
+    if repetition_penalty != 1.0 and not is_qwen:
+        raise ValueError("repetition_penalty is supported for Qwen3.5 text models")
+    return float(repetition_penalty)
 
 
 def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv, compile_conv=False,
@@ -381,9 +406,9 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
                 data = json.loads(self.rfile.read(size))
                 if data["model"] not in {path.name, model_name}:
                     raise ValueError("unknown model")
-                if (data.get("temperature", 0) != 0
-                        or data.get("repetition_penalty", 1) != 1):
-                    raise ValueError("requires greedy generation")
+                is_qwen = config["model_type"] == "qwen3_5_text"
+                repetition_penalty = generation_controls(
+                    data, is_chat=is_chat, is_qwen=is_qwen)
                 if is_chat:
                     messages = data["messages"]
                     if not isinstance(messages, list) or not messages:
@@ -459,7 +484,13 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
                     generation_cache, cached_prefix = cached_match
                     input_ids = ids[len(cached_prefix):]
             reused_tokens = len(ids) - len(input_ids)
-            stream = (mtp_generate(ids, limit, stops) if qwen_speculative else
+            use_penalized_qwen = is_qwen and repetition_penalty != 1.0
+            stream = (generate_upstream(
+                          root, ids, limit, stops, chunk_size,
+                          repetition_penalty=repetition_penalty,
+                          repetition_context_size=QWEN_REPETITION_CONTEXT_SIZE)
+                      if use_penalized_qwen else
+                      mtp_generate(ids, limit, stops) if qwen_speculative else
                       generate_speculative(
                           model, draft, ids, limit, stops,
                           optimized_attention=optimized_attention,

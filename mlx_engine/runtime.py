@@ -99,13 +99,16 @@ def generate(model, ids, limit, eos, chunk_size=256, pipeline=False, decode_chun
         cache_sink.append((cache, fed_tokens))
 
 
-def generate_upstream(root, ids, limit, eos, chunk_size=256):
-    """Use mlx-vlm's pipelined loop for long LFM3 prompts."""
+def generate_upstream(root, ids, limit, eos, chunk_size=256,
+                      repetition_penalty=1.0, repetition_context_size=64):
+    """Use mlx-vlm's runtime for long LFM3 prompts or penalized Qwen chat."""
     from mlx_vlm.generate.ar import generate_step
 
     steps = generate_step(
         mx.array([ids]), root, None, None, max_tokens=limit, temperature=0,
-        repetition_penalty=1.0, prefill_step_size=chunk_size)
+        repetition_penalty=repetition_penalty,
+        repetition_context_size=repetition_context_size,
+        prefill_step_size=chunk_size)
     try:
         for token, _ in steps:
             value = int(token)
