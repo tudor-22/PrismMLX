@@ -2,7 +2,8 @@
 import mlx.core as mx
 
 
-def generate(model, ids, limit, eos, chunk_size=256, pipeline=False, decode_chunk=1):
+def generate(model, ids, limit, eos, chunk_size=256, pipeline=False, decode_chunk=1,
+             cache=None, cached_tokens=None, cache_sink=None):
     if model.model_type == "gemma4" and hasattr(model, "language_model"):
         from mlx_vlm.generate.ar import generate_step
         steps = generate_step(mx.array([ids]), model, None, None, max_tokens=limit,
@@ -16,7 +17,10 @@ def generate(model, ids, limit, eos, chunk_size=256, pipeline=False, decode_chun
         finally:
             steps.close()
         return
-    cache = model.make_cache()
+    cache = model.make_cache() if cache is None else cache
+    fed_tokens = None
+    if cache_sink is not None:
+        fed_tokens = [*(cached_tokens or ()), *ids]
     greedy_argmax = getattr(model, "greedy_argmax", None)
     for offset in range(0, len(ids), chunk_size):
         x = mx.array(ids[offset:offset+chunk_size])[None]
@@ -68,11 +72,21 @@ def generate(model, ids, limit, eos, chunk_size=256, pipeline=False, decode_chun
             following = advance(token)
             mx.async_eval(following)
         value = token.item()
+        if fed_tokens is not None and following is not None:
+            fed_tokens.append(value)
         if value in eos:
             break
         yield value
         if index + 1 < limit:
-            token = following if pipeline else advance(token)
+            if pipeline:
+                token = following
+            else:
+                if fed_tokens is not None:
+                    fed_tokens.append(value)
+                token = advance(token)
+    if cache_sink is not None and decode_chunk == 1:
+        mx.synchronize()
+        cache_sink.append((cache, fed_tokens))
 
 
 def generate_upstream(root, ids, limit, eos, chunk_size=256):

@@ -32,6 +32,7 @@ from tqdm import tqdm
 from mlx_vlm.tokenizer_utils import load_tokenizer
 
 from mlx_engine.runtime import generate, generate_upstream
+from mlx_engine.hardware import is_a18_pro
 from mlx_engine.hub import resolve_model
 from mlx_engine.telemetry import EngineTelemetry
 from mlx_engine.webui import MAX_NEW_TOKENS, WEB_PORT, start_web_ui
@@ -159,10 +160,11 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
         compiled = compile_conv_layers(model)
     else:
         compiled = 0
-    if fused_head:
-        fuse_greedy_argmax(model)
+    greedy_head = fuse_greedy_argmax(model) if fused_head else False
     draft = (Lfm3BlockDraft(dflash_path, model)
              if dflash_path is not None and root.model_type == "lfm3" else None)
+    if draft is not None and not greedy_head:
+        greedy_head = fuse_greedy_argmax(model)
     progress.update(15)
     progress.set_description_str("Loading PrismMLX · applying optimizations")
     mx.clear_cache()
@@ -206,6 +208,16 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
         log("Optimization: one-token host pipeline enabled")
     if optimized_attention:
         log("Optimization: short-attention projections fused")
+    if greedy_head:
+        log("Optimization: fused greedy vocabulary readout")
+    if draft is not None and draft.linear_bits is not None:
+        if draft.mlp_bits == draft.linear_bits:
+            log(f"Optimization: DFlash linear weights use {draft.linear_bits}-bit affine storage")
+        else:
+            log(
+                f"Optimization: DFlash uses {draft.linear_bits}-bit context/attention "
+                f"and {draft.mlp_bits}-bit MLP affine storage"
+            )
     if upstream_long:
         log("Optimization: long-prompt generation path enabled")
     if draft is not None:
@@ -230,6 +242,7 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
     }
     telemetry = EngineTelemetry(
         log, config["max_position_embeddings"], enabled=startup_log)
+    prefix_cache = {}
 
     class Handler(BaseHTTPRequestHandler):
         def log_request(self, code="-", size="-"):
@@ -361,14 +374,41 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
             except (KeyError, TypeError, ValueError) as error:
                 self.send_error(400, str(error))
                 return
-            use_upstream = (upstream_long and root.model_type == "lfm3"
-                            and not (qwen_mtp or block) and len(ids) >= 256)
             use_speculation = (draft is not None
                                and len(ids) < 128
                                and wants_dflash(routing_prompt))
             use_lookup = (draft is not None and len(ids) < 128
                           and not use_speculation
                           and wants_lookup(routing_prompt))
+            cached_state = prefix_cache.pop("state", None)
+            cached_match = None
+            if is_chat and model.model_type == "lfm3" and cached_state is not None:
+                previous_cache, previous_tokens = cached_state
+                matched = len(previous_tokens)
+                if (0 < matched < len(ids)
+                        and ids[:matched] == previous_tokens):
+                    cached_match = (previous_cache, previous_tokens)
+            use_upstream = (
+                upstream_long
+                and root.model_type == "lfm3"
+                and not (qwen_mtp or block)
+                and len(ids) >= 256
+                and cached_match is None
+            )
+            cache_eligible = (
+                model.model_type == "lfm3"
+                and not (qwen_mtp or block or use_speculation or use_upstream)
+            )
+            generation_cache = None
+            cached_prefix = ()
+            input_ids = ids
+            cache_sink = None
+            if is_chat and cache_eligible:
+                cache_sink = []
+                if cached_match is not None:
+                    generation_cache, cached_prefix = cached_match
+                    input_ids = ids[len(cached_prefix):]
+            reused_tokens = len(ids) - len(input_ids)
             stream = (mtp_generate(ids, limit, stops) if qwen_mtp or block else
                       generate_speculative(
                           model, draft, ids, limit, stops,
@@ -376,14 +416,28 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
                           compiled_blocks=compile_conv)
                       if use_speculation else
                       generate_lookup(
-                          model, ids, limit, stops,
+                          model, input_ids, limit, stops,
                           depth=lookup_depth(routing_prompt),
+                          minimum_width=6 if is_chat else 4,
                           optimized_attention=optimized_attention,
-                          compiled_blocks=compile_conv)
+                          compiled_blocks=compile_conv,
+                          cache=generation_cache,
+                          cached_tokens=cached_prefix,
+                          cache_sink=cache_sink)
                       if use_lookup else
                       generate_upstream(root, ids, limit, stops, chunk_size)
                       if use_upstream else
-                      generate(model, ids, limit, stops, chunk_size, pipeline))
+                      generate(
+                          model,
+                          input_ids,
+                          limit,
+                          stops,
+                          chunk_size,
+                          pipeline,
+                          cache=generation_cache,
+                          cached_tokens=cached_prefix,
+                          cache_sink=cache_sink,
+                      ))
             request_id = telemetry.begin_request(len(ids), limit)
             created = int(time.time())
             response_id = (f"chatcmpl-{os.getpid()}-{request_id}"
@@ -484,7 +538,10 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
                             "finish_reason": finish_reason,
                         }]})
                     if (data.get("stream_options") or {}).get("include_usage"):
-                        timings = {"cached_tokens": 0, "new_prefill_tokens": len(ids)}
+                        timings = {
+                            "cached_tokens": reused_tokens,
+                            "new_prefill_tokens": len(input_ids),
+                        }
                         if first_token_at is not None:
                             timings["ttft_s"] = first_token_at - started
                         if count > 1:
@@ -510,6 +567,9 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
                     pass
                 finally:
                     stream.close()
+                    if cache_sink:
+                        cached_cache, cached_tokens = cache_sink[0]
+                        prefix_cache["state"] = (cached_cache, cached_tokens)
                     telemetry.finish_request(request_id)
                 return
             tokens = []
@@ -519,6 +579,9 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
                     tokens.append(token)
             finally:
                 stream.close()
+                if cache_sink:
+                    cached_cache, cached_tokens = cache_sink[0]
+                    prefix_cache["state"] = (cached_cache, cached_tokens)
                 telemetry.finish_request(request_id)
             text = tokenizer.decode(tokens)
             finish_reason = "length" if len(tokens) == limit else "stop"
@@ -600,6 +663,7 @@ def serve(path, port, native_rope, table_rope, chunk_size, pipeline, metal_conv,
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    a18_profile = is_a18_pro()
     parser.add_argument("model", help="local directory or Hugging Face repository ID")
     parser.add_argument("--revision")
     parser.add_argument("--port", type=int, default=18274)
@@ -609,7 +673,10 @@ if __name__ == "__main__":
     parser.add_argument("--prefill-chunk", type=int, default=256)
     parser.add_argument("--pipeline", action="store_true")
     parser.add_argument("--metal-conv", action="store_true")
-    parser.add_argument("--compile-conv", action="store_true")
+    parser.add_argument(
+        "--compile-conv",
+        action=argparse.BooleanOptionalAction,
+        default=a18_profile)
     parser.add_argument("--fused-head", action="store_true")
     parser.add_argument("--upstream-long", action="store_true")
     parser.add_argument("--dflash", type=Path)
@@ -618,7 +685,10 @@ if __name__ == "__main__":
     parser.add_argument("--wire-weights", action="store_true")
     parser.add_argument("--block", action="store_true")
     parser.add_argument("--stream-batch", type=int, default=1)
-    parser.add_argument("--optimized-attention", action="store_true")
+    parser.add_argument(
+        "--optimized-attention",
+        action=argparse.BooleanOptionalAction,
+        default=a18_profile)
     parser.add_argument("--fast-readout", action="store_true")
     parser.add_argument("--qwen-depth", type=int, default=3)
     parser.add_argument("--qwen-adaptive", action=argparse.BooleanOptionalAction,

@@ -144,6 +144,22 @@ Subsequent starts reuse the Hugging Face cache. `--draft-model` also accepts a
 local drafter directory, and `--draft-revision` pins a Hub branch, tag or
 commit independently of the target checkpoint.
 
+For interactive chat, ordinary conversation stays on the pipelined target
+decoder and adapts into lookup verification only after a repeated continuation
+appears. Implementation, arithmetic/reasoning, data comparison and predictable
+structured-output prompts can use the DFlash drafter. Its context and attention
+weights are converted to 8-bit affine storage at load time, its MLP projections
+use 4-bit storage, and the target model uses a fused greedy vocabulary readout during
+speculative verification.
+These changes favor interactive latency and do not change the
+published benchmark configuration retroactively.
+
+Multi-turn chat also retains one live target-cache slot in memory. When the
+next rendered conversation starts with the cached token sequence, PrismMLX
+prefills only the new suffix and reports the reuse through `cached_tokens` and
+`new_prefill_tokens`. This reduces time-to-first-token in established
+conversations; it is not persisted across server restarts.
+
 Serving also starts PrismMLX Chat at <http://127.0.0.1:9134>. The bundled
 interface automatically uses the served model, streams replies, includes a
 Thinking on/off control for checkpoints whose chat template supports
@@ -302,6 +318,8 @@ curl http://127.0.0.1:8000/health
 | `--no-webui` | Do not start the local chat interface |
 
 An API key is required when binding to a non-loopback address.
+On an Apple A18 Pro, `--compile-conv` and `--optimized-attention` are enabled
+by default. Use their `--no-...` forms to override the hardware profile.
 Set `PRISMMLX_WEB_PORT` to override the web interface's default port when
 `9134` is already in use.
 

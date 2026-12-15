@@ -3,10 +3,12 @@ import argparse
 import os
 
 from mlx_engine.completion_endpoint import serve
+from mlx_engine.hardware import is_a18_pro
 from mlx_engine.hub import resolve_model
 
 
 def main(argv=None):
+    a18_profile = is_a18_pro()
     parser = argparse.ArgumentParser(
         prog="prism-mlx serve",
         description="Serve a supported model through an OpenAI-compatible API.")
@@ -29,8 +31,16 @@ def main(argv=None):
     parser.add_argument("--prefill-chunk", type=int, default=256)
     parser.add_argument("--pipeline", action=argparse.BooleanOptionalAction,
                         default=True)
-    parser.add_argument("--compile-conv", action="store_true")
-    parser.add_argument("--optimized-attention", action="store_true")
+    parser.add_argument(
+        "--compile-conv",
+        action=argparse.BooleanOptionalAction,
+        default=a18_profile,
+        help="compile LFM3 convolution blocks (default: on for Apple A18 Pro)")
+    parser.add_argument(
+        "--optimized-attention",
+        action=argparse.BooleanOptionalAction,
+        default=a18_profile,
+        help="fuse short attention projections (default: on for Apple A18 Pro)")
     parser.add_argument("--upstream-long", action="store_true")
     parser.add_argument("--table-rope", action=argparse.BooleanOptionalAction,
                         default=True)
@@ -81,6 +91,7 @@ def main(argv=None):
         "wire_weights": args.wire_weights,
         "pipeline": args.pipeline,
         "web_ui": not args.no_webui,
+        "hardware_profile": "a18-pro" if a18_profile else "default",
         "api_key_configured": bool(args.api_key),
     }
     serve(

@@ -17,7 +17,12 @@ from mlx_engine.dflash import (
 from tokenizers import Tokenizer
 
 from .runtime import generate, generate_upstream
-from .projections import cache_rotary_tables, fuse_feed_forward, fuse_greedy_argmax, use_native_rotary
+from .projections import (
+    cache_rotary_tables,
+    fuse_feed_forward,
+    fuse_greedy_argmax,
+    use_native_rotary,
+)
 
 
 def main(argv=None):
@@ -75,13 +80,13 @@ def main(argv=None):
         cache_rotary_tables(model)
     if args.compile_conv:
         compile_conv_layers(model)
-    if args.fused_head:
-        fuse_greedy_argmax(model)
     draft = Lfm3BlockDraft(args.dflash, model) if args.dflash else None
+    if args.fused_head or draft is not None:
+        fuse_greedy_argmax(model)
     mx.clear_cache()
     eos = config["eos_token_id"]
     stops = {eos} if isinstance(eos, int) else set(eos)
-    if draft is not None and wants_dflash(args.prompt):
+    if draft is not None and len(ids) < 128 and wants_dflash(args.prompt):
         output = generate_speculative(
             model, draft, ids, args.max_tokens, stops,
             compiled_blocks=args.compile_conv,

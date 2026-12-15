@@ -53,3 +53,27 @@ same model family, so its result is not byte-for-byte identical quantization.
 The benchmark measures speed, not answer correctness. Full request records are
 available in
 [`benchmarks/real-world-prism-final5-v4.jsonl`](benchmarks/real-world-prism-final5-v4.jsonl).
+
+## Conversation serving updates
+
+Later serving changes are kept separate from the recorded maximum above:
+
+- Apple A18 Pro serving enables compiled convolution blocks and fused
+  short-attention projections by default.
+- Ordinary prose remains on the pipelined target decoder. Lookup verification
+  starts adaptively after a repeated continuation is detected, avoiding
+  speculative overhead on unrelated chat.
+- Implementation, arithmetic/reasoning, data comparison and predictable
+  structured-output prompts can route through DFlash.
+- DFlash context and attention projections are quantized to 8-bit affine
+  storage when loaded, while its MLP projections use 4-bit storage. This
+  reduces the draft pass cost while the unchanged target verifies every
+  proposal.
+- The fused greedy vocabulary readout avoids materializing full vocabulary
+  logits during speculative verification.
+- Multi-turn chat retains one exact-prefix target cache in memory and prefills
+  only the new suffix. This improves time-to-first-token rather than the
+  decode-only metric, and the cache is discarded on cancellation or mismatch.
+
+These changes improve selected interactive paths without changing the retained
+50-request benchmark records or the 199.43 tokens/s historical maximum.

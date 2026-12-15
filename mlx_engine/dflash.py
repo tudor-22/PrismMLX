@@ -1,8 +1,10 @@
 """DFlash speculative decoding support for LFM3 text models."""
 import json
 from pathlib import Path
+import re
 
 import mlx.core as mx
+import mlx.nn as nn
 
 from mlx_vlm.models.base import (
     create_attention_mask,
@@ -10,7 +12,10 @@ from mlx_vlm.models.base import (
     scaled_dot_product_attention,
 )
 from mlx_vlm.models.cache import ArraysCache
-from mlx_vlm.models.quantized_verifier import optimized_affine_linears
+from mlx_vlm.models.quantized_verifier import (
+    optimized_affine_argmax,
+    optimized_affine_linears,
+)
 
 CODE_MARKERS = (
     "```", "python", "javascript", "typescript", "rust", "sql",
@@ -22,6 +27,31 @@ DFLASH_MARKERS = (
     "write a function",
     "write a program",
     "write a class",
+)
+IMPLEMENTATION_MARKERS = re.compile(
+    r"\bimplement\b|"
+    r"\bwrite\b.{0,40}\b(?:function|program|class|script|code)\b",
+    re.IGNORECASE,
+)
+MATH_MARKERS = re.compile(
+    r"\b(?:"
+    r"calculate|solve|equation|arithmetic|probability|percentage|"
+    r"sum of|product of|plus|minus|times|divided by|multiplied by"
+    r")\b|\b\d+(?:\.\d+)?\s*[+\-×÷]\s*\d|"
+    r"\b\d+(?:\.\d+)?\s+\*\s+\d|\b\d+(?:\.\d+)?\s+/\s+\d",
+    re.IGNORECASE,
+)
+DATA_MARKERS = re.compile(
+    r"\banaly[sz]e\b.{0,60}\b(?:data|sales|numbers|results|metrics|budget|costs?)\b|"
+    r"\bcompare\b.{0,50}\b(?:options?|products?|models?|costs?|prices?|plans?|candidates?)\b",
+    re.IGNORECASE,
+)
+STRUCTURED_MARKERS = re.compile(
+    r"\b(?:return|reply|respond|output)\b.{0,40}\bjson\b|"
+    r"\bjson\b.{0,30}\b(?:keys?|format|object|schema)\b|"
+    r"\bextract\b.{0,80}\b(?:from|into)\b|"
+    r"\b(?:postgres(?:ql)?|sql)\s+query\b",
+    re.IGNORECASE,
 )
 NO_LOOKUP_MARKERS = (
     "rewrite this code",
@@ -37,7 +67,13 @@ def looks_like_code(prompt):
 
 def wants_dflash(prompt):
     lowered = prompt.lower()
-    return any(marker in lowered for marker in DFLASH_MARKERS)
+    return (
+        any(marker in lowered for marker in DFLASH_MARKERS)
+        or IMPLEMENTATION_MARKERS.search(prompt) is not None
+        or MATH_MARKERS.search(prompt) is not None
+        or DATA_MARKERS.search(prompt) is not None
+        or STRUCTURED_MARKERS.search(prompt) is not None
+    )
 
 
 def wants_lookup(prompt):
@@ -58,22 +94,70 @@ def lookup_depth(prompt):
 
 class Lfm3BlockDraft:
     """The compact LFM3 DFlash checkpoint used by the benchmark experiments."""
-    def __init__(self, path, target):
+    def __init__(self, path, target, *, quantize_weights=True, mlp_bits=4):
         self.path = Path(path)
         self.config = json.loads((self.path / "config.json").read_text())
         self.weights = mx.load(str(self.path / "model.safetensors"))
+        self.linears = {}
+        self.linear_bits = None
+        self.mlp_bits = None
+        if quantize_weights:
+            self.linear_bits = 8
+            self.mlp_bits = mlp_bits
+            for name, weight in list(self.weights.items()):
+                if name.endswith(".weight") and weight.ndim == 2:
+                    bits = (
+                        mlp_bits
+                        if any(marker in name for marker in (
+                            ".gate.weight", ".up.weight", ".down.weight"))
+                        else self.linear_bits
+                    )
+                    packed = mx.quantize(
+                        weight, group_size=64, bits=bits, mode="affine")
+                    self.linears[name] = (*packed, bits)
+                    del self.weights[name]
         self.vocab = mx.array(json.loads((self.path / "draft_vocab.json").read_text()))
         self.target = target
         self.embedding = target.model.embed_tokens
         self.head = [part[self.vocab] for part in (
             self.embedding.weight, self.embedding.scales, self.embedding.biases)]
-        mx.eval(self.weights, self.head, self.vocab)
+        self.greedy_head = None
+        if isinstance(self.embedding, nn.QuantizedEmbedding):
+            head = nn.QuantizedLinear(
+                self.embedding.weight.shape[1] * 32 // self.embedding.bits,
+                1,
+                bias=False,
+                group_size=self.embedding.group_size,
+                bits=self.embedding.bits,
+                mode=self.embedding.mode,
+            )
+            head.weight, head.scales, head.biases = self.head
+            self.greedy_head = head
+        quantized = [
+            array for linear in self.linears.values() for array in linear[:3]
+        ]
+        mx.eval(self.weights, self.head, self.vocab, *quantized)
+
+    def _linear(self, value, name):
+        if self.linear_bits is None:
+            return value @ self.weights[name + ".weight"].T
+        weight, scales, biases, bits = self.linears[name + ".weight"]
+        return mx.quantized_matmul(
+            value,
+            weight,
+            scales,
+            biases,
+            transpose=True,
+            bits=bits,
+            group_size=64,
+            mode="affine",
+        )
 
     def project_context(self, hidden_states):
         weight = self.weights
         normed = [mx.fast.rms_norm(hidden, None, 1e-6)
                   for hidden in hidden_states]
-        combined = mx.concatenate(normed, axis=-1) @ weight["fc.weight"].T
+        combined = self._linear(mx.concatenate(normed, axis=-1), "fc")
         return mx.fast.rms_norm(combined, weight["hidden_norm.weight"], 1e-5)
 
     def _hidden(self, anchor, context, position, depth):
@@ -98,7 +182,7 @@ class Lfm3BlockDraft:
                     value, weights[prefix + name + ".weight"], 1e-5)
 
             def linear(value, name):
-                return value @ weights[prefix + name + ".weight"].T
+                return self._linear(value, prefix + name)
 
             value = norm(hidden, "n1")
             source = mx.concatenate([context, value], axis=1)
@@ -119,16 +203,22 @@ class Lfm3BlockDraft:
         depth = min(max(int(depth), 1), self.config["block"] - 1)
         hidden = mx.fast.rms_norm(
             hidden[:, 1:depth + 1], weights["norm.weight"], 1e-5)
-        scores = mx.quantized_matmul(
+        return hidden
+
+    def _scores(self, hidden):
+        return mx.quantized_matmul(
             hidden, *self.head, bits=self.embedding.bits,
             group_size=self.embedding.group_size, mode=self.embedding.mode)
-        return scores
 
     def propose(self, anchor, context, position, depth=3):
         depth = min(max(int(depth), 1), self.config["block"] - 1)
         anchor_input = mx.array([[int(anchor)]], dtype=mx.int32)
-        scores = self._hidden(
-            anchor_input, context, mx.array(position, dtype=mx.int32), depth)
+        hidden = self._hidden(anchor_input, context, position, depth)
+        if self.greedy_head is not None:
+            selected = optimized_affine_argmax(self.greedy_head, hidden)
+            if selected is not None:
+                return self.vocab[selected.reshape(-1)].tolist()
+        scores = self._scores(hidden)
         return self.vocab[scores.argmax(-1)][0].tolist()
 
 
@@ -265,6 +355,15 @@ def _logits(lm, hidden):
     return projection(hidden)
 
 
+def _greedy_tokens(lm, hidden):
+    greedy_argmax = getattr(lm, "greedy_argmax", None)
+    if greedy_argmax is not None:
+        selected = greedy_argmax(hidden)
+        if selected is not None:
+            return selected.reshape(-1).tolist()
+    return _logits(lm, hidden).argmax(-1).reshape(-1).tolist()
+
+
 def _restore_conv_cache(cache, previous_state, previous_left_padding,
                         previous_lengths, conv_inputs, valid_lengths, state_size):
     rows = []
@@ -354,42 +453,86 @@ def _lookup_proposal(history, depth=7, minimum_width=4):
 
 def generate_lookup(model, ids, limit, stops, *, depth=7,
                     minimum_width=4, optimized_attention=False,
-                    compiled_blocks=False, stats=None):
+                    compiled_blocks=False, stats=None, pipeline_depth=4,
+                    cache=None, cached_tokens=None, cache_sink=None):
     """Use exact target verification for continuations found in prior tokens."""
-    cache = model.make_cache()
+    cache = model.make_cache() if cache is None else cache
+    fed_tokens = None
+    if cache_sink is not None:
+        fed_tokens = [*(cached_tokens or ()), *ids]
+    cache_valid = True
+
+    def save_cache():
+        if cache_sink is not None and cache_valid:
+            mx.synchronize()
+            cache_sink.append((cache, fed_tokens))
+
     hidden, _, _ = _forward_capture(
         model, ids, cache, [], optimized_attention=optimized_attention,
         compiled_blocks=compiled_blocks)
-    anchor = _logits(model, hidden).argmax(-1)[0, -1].item()
-    history = [*ids]
+    anchor = _greedy_tokens(model, hidden)[-1]
+    history = [*(cached_tokens or ()), *ids]
     produced = 0
     lookup_attempts = accepted_tokens = direct_steps = 0
     while produced < limit:
         if anchor in stops:
+            save_cache()
             return
-        yield anchor
         history.append(anchor)
         produced += 1
         if produced >= limit:
+            yield anchor
+            save_cache()
             return
 
         proposals = _lookup_proposal(
             history, min(depth, limit - produced), minimum_width)
         if proposals is None:
-            token = model(mx.array([[anchor]]), cache=cache).logits[:, -1].argmax(-1)
-            anchor = int(token.item())
-            direct_steps += 1
+            current = mx.array([[anchor]], dtype=mx.int32)
+            following = model(current, cache=cache).logits[:, -1].argmax(-1)
+            mx.async_eval(following)
+            if fed_tokens is not None:
+                fed_tokens.append(anchor)
+            yield anchor
+            if produced >= limit:
+                save_cache()
+                return
+            for _ in range(max(0, pipeline_depth - 1)):
+                if produced >= limit:
+                    save_cache()
+                    return
+                next_token = following
+                following = model(
+                    next_token.reshape(1, 1), cache=cache
+                ).logits[:, -1].argmax(-1)
+                mx.async_eval(following)
+                value = int(next_token.item())
+                if fed_tokens is not None:
+                    fed_tokens.append(value)
+                if value in stops:
+                    save_cache()
+                    return
+                history.append(value)
+                produced += 1
+                yield value
+            direct_steps += max(1, pipeline_depth)
+            if produced >= limit:
+                save_cache()
+                return
+            anchor = int(following.item())
             if stats is not None:
                 stats.update(lookup_attempts=lookup_attempts,
                              accepted_tokens=accepted_tokens,
                              direct_steps=direct_steps)
             continue
 
+        yield anchor
+        cache_valid = False
         block = [anchor, *proposals]
         hidden, _, conv_states = _forward_capture(
             model, block, cache, [], optimized_attention=optimized_attention,
             compiled_blocks=compiled_blocks)
-        choices = _logits(model, hidden).argmax(-1)[0].tolist()
+        choices = _greedy_tokens(model, hidden)
         matches = 0
         while matches < len(proposals) and proposals[matches] == choices[matches]:
             matches += 1
@@ -415,14 +558,14 @@ def generate_lookup(model, ids, limit, stops, *, depth=7,
 def generate_speculative(model, draft, ids, limit, stops, *, depth=3,
                          probe_rounds=3, minimum_acceptance=0.35, stats=None,
                          async_eval=False, optimized_attention=False,
-                         compiled_blocks=False):
+                         compiled_blocks=False, fallback_after_zero=True):
     """Speculate on short prompts and fall back when draft acceptance is weak."""
     cache = model.make_cache()
     hidden, captured, _ = _forward_capture(
         model, ids, cache, draft.config["taps"], async_eval=async_eval,
         optimized_attention=optimized_attention,
         compiled_blocks=compiled_blocks)
-    choices = _logits(model, hidden).argmax(-1)[0].tolist()
+    choices = _greedy_tokens(model, hidden)
     anchor = choices[-1]
     if anchor in stops:
         return
@@ -432,7 +575,8 @@ def generate_speculative(model, draft, ids, limit, stops, *, depth=3,
     if produced >= limit:
         return
 
-    context = draft.project_context(captured)
+    window = draft.config["window"]
+    context = draft.project_context([state[:, -window:] for state in captured])
     position = len(ids)
     proposed = accepted = rounds = 0
     while produced < limit:
@@ -448,7 +592,7 @@ def generate_speculative(model, draft, ids, limit, stops, *, depth=3,
             model, block, cache, draft.config["taps"], async_eval=async_eval,
             optimized_attention=optimized_attention,
             compiled_blocks=compiled_blocks)
-        choices = _logits(model, hidden).argmax(-1)[0].tolist()
+        choices = _greedy_tokens(model, hidden)
         matches = 0
         while matches < len(proposals) and proposals[matches] == choices[matches]:
             matches += 1
@@ -483,7 +627,7 @@ def generate_speculative(model, draft, ids, limit, stops, *, depth=3,
         produced += 1
         if produced >= limit:
             return
-        weak_start = rounds == 1 and accepted == 0
+        weak_start = fallback_after_zero and rounds == 1 and accepted == 0
         weak_probe = (rounds >= probe_rounds
                       and accepted / max(proposed, 1) < minimum_acceptance)
         if weak_start or weak_probe:
